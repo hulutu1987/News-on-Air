@@ -3,11 +3,13 @@
 </p>
 <h1 align="center">onAir</h1>
 <p align="center">Ten global headlines, a 24-hour wire and a personal feed for iOS and Android.</p>
-<p align="center"><a href="README.zh-CN.md">简体中文</a> · <a href="docs/screenshots/README.md">Screenshot guide</a> · <a href="https://github.com/hulutu1987/onAir/archive/refs/heads/main.zip">Download source</a> · <a href="Service/SELF_HOSTING.md">Self-hosting</a> · <a href="docs/recommendations.md">X algorithm</a></p>
+<p align="center"><a href="README.zh-CN.md">简体中文</a> · <a href="https://github.com/hulutu1987/onAir/releases/tag/v1.2.0">Release 1.2.0</a> · <a href="docs/screenshots/README.md">Screenshot guide</a> · <a href="https://github.com/hulutu1987/onAir/archive/refs/heads/main.zip">Download source</a> · <a href="Service/SELF_HOSTING.md">Self-hosting</a> · <a href="docs/recommendations.md">X algorithm</a></p>
 
 ## Inside onAir
 
 Captured on Pixel 9a and iPhone. Select a screen for the full-size image.
+
+**1.2.0 on Pixel 9a** · [Switch languages in 24h Live](docs/screenshots/README.md#pixel-12) · [Highlight passages](docs/screenshots/highlight.png) · [Check source credits](docs/screenshots/article-credit.png) · [Review Gemma edits](docs/screenshots/proofreading.png)
 
 <table>
   <tr>
@@ -22,6 +24,20 @@ Captured on Pixel 9a and iPhone. Select a screen for the full-size image.
     <td width="33%" align="center" valign="top">
       <a href="docs/screenshots/translation.png"><img src="docs/screenshots/previews/translation.jpg" width="100%" alt="Android · Pixel 9a · Translation"></a><br>
       <strong>Translation</strong>
+    </td>
+  </tr>
+  <tr>
+    <td width="33%" align="center" valign="top">
+      <a href="docs/screenshots/wire-translation.png"><img src="docs/screenshots/previews/wire-translation.jpg" width="100%" alt="Android · Pixel 9a · Translated updates"></a><br>
+      <strong>Translated updates</strong>
+    </td>
+    <td width="33%" align="center" valign="top">
+      <a href="docs/screenshots/dismiss.png"><img src="docs/screenshots/previews/dismiss.jpg" width="100%" alt="Android · Pixel 9a · Swipe and undo"></a><br>
+      <strong>Swipe and undo</strong>
+    </td>
+    <td width="33%" align="center" valign="top">
+      <a href="docs/screenshots/publisher-rating.png"><img src="docs/screenshots/previews/publisher-rating.jpg" width="100%" alt="Android · Pixel 9a · Rate the publisher’s story"></a><br>
+      <strong>Rate the publisher’s story</strong>
     </td>
   </tr>
   <tr>

@@ -3,11 +3,13 @@
 </p>
 <h1 align="center">onAir 全球新闻聚合</h1>
 <p align="center">浏览全球十大头条，按兴趣追踪快讯。支持 iPhone 和安卓，可自行部署。</p>
-<p align="center"><a href="README.md">English</a> · <a href="docs/screenshots/README.md">图文使用指南</a> · <a href="https://github.com/hulutu1987/onAir/archive/refs/heads/main.zip">下载源码</a> · <a href="Service/SELF_HOSTING.md">自部署</a> · <a href="docs/recommendations.md#中文说明">X 算法融入</a></p>
+<p align="center"><a href="README.md">English</a> · <a href="https://github.com/hulutu1987/onAir/releases/tag/v1.2.0">1.2.0 发布说明</a> · <a href="docs/screenshots/README.md">图文使用指南</a> · <a href="https://github.com/hulutu1987/onAir/archive/refs/heads/main.zip">下载源码</a> · <a href="Service/SELF_HOSTING.md">自部署</a> · <a href="docs/recommendations.md#中文说明">X 算法融入</a></p>
 
 ## 功能截图
 
 以下为 Pixel 9a 和 iPhone 真机画面，点击截图可查看大图。
+
+**1.2.0 真机实测**　[切换快讯译文与原文](docs/screenshots/README.md#pixel-12) · [选取和高亮正文](docs/screenshots/highlight.png) · [核对媒体署名](docs/screenshots/article-credit.png) · [查看 Gemma 校对建议](docs/screenshots/proofreading.png)
 
 <table>
   <tr>
@@ -22,6 +24,20 @@
     <td width="33%" align="center" valign="top">
       <a href="docs/screenshots/translation.png"><img src="docs/screenshots/previews/translation.jpg" width="100%" alt="Android · Pixel 9a · 翻译与原文"></a><br>
       <strong>翻译与原文</strong>
+    </td>
+  </tr>
+  <tr>
+    <td width="33%" align="center" valign="top">
+      <a href="docs/screenshots/wire-translation.png"><img src="docs/screenshots/previews/wire-translation.jpg" width="100%" alt="Android · Pixel 9a · 快讯自动翻译"></a><br>
+      <strong>快讯自动翻译</strong>
+    </td>
+    <td width="33%" align="center" valign="top">
+      <a href="docs/screenshots/dismiss.png"><img src="docs/screenshots/previews/dismiss.jpg" width="100%" alt="Android · Pixel 9a · 左滑隐藏与撤销"></a><br>
+      <strong>左滑隐藏与撤销</strong>
+    </td>
+    <td width="33%" align="center" valign="top">
+      <a href="docs/screenshots/publisher-rating.png"><img src="docs/screenshots/previews/publisher-rating.jpg" width="100%" alt="Android · Pixel 9a · 查看评分所属媒体"></a><br>
+      <strong>查看评分所属媒体</strong>
     </td>
   </tr>
   <tr>

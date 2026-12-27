@@ -2,11 +2,66 @@
 
 # onAir · App tour / 使用图解
 
-[English](../../README.md) · [简体中文](../../README.zh-CN.md) · [Logo and screenshots / 图标与截图下载](https://github.com/hulutu1987/onAir/releases/download/v1.1.0/onAir-Logo-and-Screenshots.zip)
+[English](../../README.md) · [简体中文](../../README.zh-CN.md) · [Logo and screenshots / 图标与截图下载](https://github.com/hulutu1987/onAir/releases/download/v1.2.0/onAir-Logo-and-Screenshots.zip)
 
 These are real screens from iPhone and Pixel 9a. Articles and available controls can vary by edition, build and language. Select a screenshot to view the original capture.
 
 以下截图来自 iPhone 和 Pixel 9a 真机。报道内容和部分控件会因版本、出刊时间和语言而异。点击可查看原图。
+
+<a id="pixel-12"></a>
+## onAir 1.2.0 · Pixel 9a
+
+These six captures show the Android 1.2.0 test build (17) on a Pixel 9a. The iPhone images in the tour below are from an earlier build. The iOS 1.2.0 release compiled without signing. Its new screens still need testing on an iPhone.
+
+这六张图来自 Pixel 9a 上的 Android 1.2.0（17）测试版。下方的 iPhone 图来自较早版本。iOS 1.2.0 已完成无签名编译，新界面仍待 iPhone 真机验证。
+
+### 24h Live · 快讯翻译
+
+Tap **Show original** to see the English feed, then **Show translation** to return to the device language. Both actions were checked on the phone. Machine translations can misread headlines, so check the original before quoting a report.
+
+点击 **Show original** 查看英文快讯，点击 **Show translation** 切回系统语言。两个操作都已在手机上验证。机器翻译可能误解标题，引用前请核对原文。
+
+<a href="wire-translation.png"><img width="340" src="previews/wire-translation.jpg" alt="Pixel 9a · Translated updates · 快讯自动翻译"></a>
+
+### Interests · 隐藏与恢复
+
+Swipe left on a story to hide it. When personalization is enabled, this helps tune future recommendations. Tap **Undo** to restore the story and withdraw that signal.
+
+在兴趣页左滑隐藏一篇报道。开启个性化时，这个动作会影响后续推荐。点 **Undo** 恢复报道并撤回这次反馈。
+
+<a href="dismiss.png"><img width="340" src="previews/dismiss.jpg" alt="Pixel 9a · Swipe and undo · 左滑隐藏与撤销"></a>
+
+### Story ratings · 评分归属
+
+At the end of a story, check **Rating for** before choosing 1–10. The label names the publisher of the text you read. The screenshot shows the empty control. No rating was submitted during the capture. [How the ranking service uses ratings](../../Service/community/video-ratings.md)
+
+在文末打分前，先看 **Rating for** 后面列出的正文媒体。图中的报道来自 IT Home，拍摄时没有提交评分。[了解媒体评分如何参与排序](../../Service/community/video-ratings.md)
+
+<a href="publisher-rating.png"><img width="340" src="previews/publisher-rating.jpg" alt="Pixel 9a · Rate the publisher’s story · 查看评分所属媒体"></a>
+
+### Reading · 摘录与来源
+
+Press and hold, then drag the handles across paragraphs and select **Highlight**. Tap the highlighter to revisit saved passages. Notes stay on the current device and are private to the signed-in account.
+
+长按正文拖动选区，选择 **Highlight** 跨段高亮。点击顶部的荧光笔查看保存的段落。私人笔记只保存在当前设备，按账号隔离。
+
+<a href="highlight.png"><img width="740" src="previews/highlight.jpg" alt="Pixel 9a · Highlight a passage · 跨段高亮"></a>
+
+When the headline and article come from different publishers, the reader links both. In this example BBC Sport supplied the headline and Al Jazeera supplied the report.
+
+如果标题和正文来自不同媒体，文末会列出两个链接。图中标题来自 BBC Sport，正文来自 Al Jazeera。
+
+<a href="article-credit.png"><img width="740" src="previews/article-credit.jpg" alt="Pixel 9a · Headline and article credits · 标题和正文来源"></a>
+
+### Write · 校对建议
+
+This is the review dialog for a test draft. Compare the suggestion with the original before choosing **Apply changes** or **Discard**. Check names, quotes and numbers yourself.
+
+图中是测试稿的校对对话框。先核对建议和原文中的人名、引语和数字，再决定是否用 **Apply changes** 采用建议，或用 **Discard** 放弃。
+
+<a href="proofreading.png"><img width="360" src="previews/proofreading.png" alt="Pixel 9a · Review a suggested edit · 校对前后对照"></a>
+
+---
 
 ## 1. Top 10 · 十大头条
 
