@@ -2,11 +2,41 @@
 
 # News on Air (NoA) · App tour / 使用图解
 
-[English](../../README.md) · [简体中文](../../README.zh-CN.md) · [Logo and screenshots / 图标与截图下载](https://github.com/hulutu1987/onAir/releases/download/v1.2.1/News-on-Air-Logo-and-Screenshots.zip)
+[English](../../README.md) · [简体中文](../../README.zh-CN.md) · [Android 1.3.0 APK / 安卓安装包](https://github.com/hulutu1987/onAir/releases/download/v1.3.0/News-on-Air-1.3.0.apk) · [Logo and screenshots / 图标与截图下载](https://github.com/hulutu1987/onAir/releases/download/v1.3.0/News-on-Air-Logo-and-Screenshots.zip)
 
-The **Top 10** screen shows News on Air 1.2.1 on a Pixel 9a. Other captures show earlier Android and iPhone builds under the original name, onAir. Articles and available controls can vary by edition, build and language. Select a screenshot to view the original capture.
+Select a screenshot to open the full capture. **Top 10** shows News on Air 1.2.1 on a Pixel 9a. Earlier Android and iPhone screens may show the original name, onAir.
 
-**十大头条**来自 Pixel 9a 上的 News on Air 1.2.1。其他截图来自较早的安卓和 iPhone 版本，部分画面仍保留旧名 onAir。报道内容和部分控件会因版本、出刊时间和语言而异。点击可查看原图。
+点击截图可查看原图。**十大头条**来自 Pixel 9a 上的 News on Air 1.2.1。较早的安卓和 iPhone 截图中仍可看到旧名 onAir。
+
+<a id="pixel-13"></a>
+## News on Air 1.3.0 · AI report / AI 识图写稿
+
+These screens show a separate Android 1.3.0 test build on a Pixel 9a. The app sent the project’s own illustration to the live Google Gemma 4 service. The byline and location were supplied for the test.
+
+以下画面来自 Pixel 9a 上独立安装的安卓 1.3.0 测试版，使用项目自有插画调用线上 Google Gemma 4 服务。署名和地点由测试程序预先填入。
+
+<table>
+  <tr>
+    <td width="50%" align="center" valign="top">
+      <a href="ai-report-consent.png"><img src="previews/ai-report-consent.jpg" width="270" alt="Pixel 9a · AI report · 选择图片与语言"></a><br>
+      <strong>1 · Send selected photo · 确认发送</strong>
+    </td>
+    <td width="50%" align="center" valign="top">
+      <a href="ai-report-review.png"><img src="previews/ai-report-review.jpg" width="270" alt="Pixel 9a · Review the caption, headline and story · 核对图注、标题和正文"></a><br>
+      <strong>2 · Review report · 审阅初稿</strong>
+    </td>
+  </tr>
+</table>
+
+1. In **Write**, choose a template, add a photo and tap **AI report**. Pick one image and a language. Tap **Send selected photo** to send a compressed copy with the language and template. The app removes image metadata. Check the picture itself for private details.
+2. In **Review report**, edit the caption, headline and story. Choose **Use caption** to keep your existing text or **Use report** to apply all three fields. Confirm any replacement. Tap **Undo** in the editor to restore the previous version.
+3. Check names, dates and locations against your sources before publishing. The device records the last edit time. Add a confirmed reporting location in **Dateline** or leave it blank. Applying a draft does not publish it.
+
+**中文操作步骤**
+
+1. 进入 **Write**，选择模板，添加照片，点 **AI report**。选好一张图片和语言，点 **Send selected photo** 发送压缩副本、语言和模板类型。应用会移除图片元数据，请自行检查画面中是否有隐私信息。
+2. 在 **Review report** 修改图注、标题和正文。点 **Use caption** 只采用图注，保留原稿文字。点 **Use report** 同时采用三项内容。替换已有内容需再次确认，点编辑器里的 **Undo** 可撤销。
+3. 发布前请对照消息来源核实人名、日期和地点。设备记录的是最后编辑时间。**Dateline** 可填写核实过的报道地点，也可留空。采用初稿后仍由你决定是否提交审核。
 
 <a id="pixel-12"></a>
 ## onAir 1.2.0 · Pixel 9a

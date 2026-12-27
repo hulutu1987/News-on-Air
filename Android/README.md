@@ -4,11 +4,15 @@ The native Kotlin and Jetpack Compose app supports Android 10 (API 29) and later
 
 ## Install News on Air
 
-[Download News on Air 1.2.1 for Android 10 or later](https://github.com/hulutu1987/onAir/releases/download/v1.2.1/News-on-Air-1.2.1.apk) · [SHA-256](https://github.com/hulutu1987/onAir/releases/download/v1.2.1/News-on-Air-1.2.1.apk.sha256)
+[Download News on Air 1.3.0 for Android 10 or later](https://github.com/hulutu1987/onAir/releases/download/v1.3.0/News-on-Air-1.3.0.apk) · [SHA-256](https://github.com/hulutu1987/onAir/releases/download/v1.3.0/News-on-Air-1.3.0.apk.sha256)
 
-Open the downloaded file and tap **Install**. The signed APK connects to the hosted News on Air service automatically and creates a separate session for each installation. To update the GitHub edition of onAir 1.2.0, install the new APK over it. The package name and signing certificate are unchanged. The build instructions below are for developers running their own service. If a test version with a different signature is installed, keep it until you have backed up drafts and account recovery details. Uninstalling can remove local notes.
+- **First install.** Open the APK and tap **Install**. The signed app connects to the hosted News on Air service automatically. No server configuration is needed.
+- **Upgrade from GitHub 1.2.0 or 1.2.1.** Open the APK on the same device and tap **Update**. The package name and signing certificate match those releases. Keep the existing app installed and leave its storage intact to preserve local data, including notes and highlights.
+- **Using a test build?** The GitHub APK cannot upgrade older private test builds. News on Air Check has a separate app ID and keeps its own data. Android blocks an update if the same app ID uses a different signing certificate. If installation fails, check which edition you have. Uninstalling or clearing storage can erase local drafts and notes.
 
-## Draft a report from one photo (1.3.0 source)
+## Draft a report from one photo
+
+[See the AI report screens on Pixel 9a](../docs/screenshots/README.md#pixel-13)
 
 Choose a template and add photos in **Write a story**. With a connected account and a server that advertises `photoEditorEnabled`, open **AI report**. Select one image and the output language. **Send selected photo** authorizes one request to Google Gemma on Cloudflare Workers AI. The app sends a resized JPEG without image metadata, the template and language. Existing text, byline and reporting location are excluded from this request. Normal draft sync remains separate.
 

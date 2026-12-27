@@ -3,12 +3,33 @@
 </p>
 <h1 align="center">News on Air（NoA）</h1>
 <p align="center">浏览全球十大头条，按兴趣追踪快讯。支持 iPhone 和安卓，可自行部署。</p>
-<p align="center"><strong><a href="https://github.com/hulutu1987/onAir/releases/download/v1.2.1/News-on-Air-1.2.1.apk">下载 News on Air 安卓安装包 · APK</a></strong> &nbsp; Android 10+ · 71.1 MiB · <a href="https://github.com/hulutu1987/onAir/releases/download/v1.2.1/News-on-Air-1.2.1.apk.sha256">SHA-256</a><br>安装后联网即可阅读，无需配置服务器。</p>
-<p align="center"><a href="README.md">English</a> · <a href="https://github.com/hulutu1987/onAir/releases/tag/v1.2.1">1.2.1 发布说明</a> · <a href="docs/screenshots/README.md">图文使用指南</a> · <a href="https://github.com/hulutu1987/onAir/archive/refs/heads/main.zip">下载源码</a> · <a href="Service/SELF_HOSTING.md">自部署</a> · <a href="docs/recommendations.md#中文说明">X 算法融入</a></p>
+<p align="center"><strong><a href="https://github.com/hulutu1987/onAir/releases/download/v1.3.0/News-on-Air-1.3.0.apk">下载 News on Air 1.3.0 安卓安装包 · APK</a></strong> &nbsp; Android 10+ · 71.1 MiB · <a href="https://github.com/hulutu1987/onAir/releases/download/v1.3.0/News-on-Air-1.3.0.apk.sha256">SHA-256</a><br>安装后联网即可阅读，无需配置服务器。</p>
+<p align="center"><a href="README.md">English</a> · <a href="https://github.com/hulutu1987/onAir/releases/tag/v1.3.0">1.3.0 发布说明</a> · <a href="docs/screenshots/README.md">图文使用指南</a> · <a href="https://github.com/hulutu1987/onAir/archive/refs/heads/main.zip">下载源码</a> · <a href="Service/SELF_HOSTING.md">自部署</a> · <a href="docs/recommendations.md#中文说明">X 算法融入</a></p>
+
+**从 GitHub 1.2.0 或 1.2.1 升级**　打开新版 APK，点「更新」即可保留原有数据。请勿卸载旧版。GitHub 安装包无法覆盖升级内部测试版。若系统提示签名冲突，请先查看[安卓安装指南](Android/README.md#install-news-on-air)。
+
+## 1.3.0 新功能 · AI 识图写稿
+
+在 **Write** 添加照片，点 **AI report**，选好语言后点 **Send selected photo**。核对生成的图注、标题和正文，再决定只用图注，还是把整篇初稿带入编辑器。
+
+<table>
+  <tr>
+    <td width="50%" align="center" valign="top">
+      <a href="docs/screenshots/ai-report-consent.png"><img src="docs/screenshots/previews/ai-report-consent.jpg" width="270" alt="Pixel 9a · 核对选中的图片并确认本次识图请求"></a><br>
+      <strong>选择图片和写稿语言</strong>
+    </td>
+    <td width="50%" align="center" valign="top">
+      <a href="docs/screenshots/ai-report-review.png"><img src="docs/screenshots/previews/ai-report-review.jpg" width="270" alt="Pixel 9a · 编辑建议的图注、标题和正文"></a><br>
+      <strong>核对并修改初稿</strong>
+    </td>
+  </tr>
+</table>
+
+[查看 Pixel 9a 操作图解](docs/screenshots/README.md#pixel-13) · 截图来自调用线上 AI 服务的真机测试版，署名和地点为测试示例。
 
 ## 功能截图
 
-News on Air 原名 onAir。已安装 GitHub 1.2.0 版的用户可直接覆盖升级，保留原有数据。以下为 Pixel 9a 和 iPhone 真机画面，部分旧版截图仍显示原名。点击截图可查看大图。
+News on Air 原名 onAir。以下为 Pixel 9a 和 iPhone 真机画面，部分旧版截图仍显示原名。点击截图可查看大图。
 
 **1.2.0 真机实测**　[切换快讯译文与原文](docs/screenshots/README.md#pixel-12) · [选取和高亮正文](docs/screenshots/highlight.png) · [核对媒体署名](docs/screenshots/article-credit.png) · [查看 Gemma 校对建议](docs/screenshots/proofreading.png)
 
@@ -87,10 +108,8 @@ News on Air 包含原生 iOS 和 Android 客户端、新闻采集与排名、账
 
 ### 从一张图开始写新闻
 
-iOS 和安卓 1.3.0 源码已包含识图写稿功能。页面顶部的 1.2.1 安装包尚未包含此功能。
-
 1. 在 **Write** 选择短讯（300 字）、报道（1000 字）或特写（2000 字），添加照片，点 **AI report**。多图稿件可选其中一张。选择英文、简体中文、繁体中文或设备语言。
-2. 确认发送后，Google Gemma 4 会先检查画面，再根据可见内容建议图注、标题、导语和细节段落。建议可以直接修改。选 **Use caption** 只改图注，选 **Use report** 同时采用标题、正文和图注。替换已有文字前会再次询问，采用后可撤销。
+2. 点 **Send selected photo** 后，Google Gemma 4 会先检查画面，再根据可见内容建议图注、标题、导语和细节段落。建议可以直接修改。选 **Use caption** 只改图注，选 **Use report** 同时采用标题、正文和图注。替换已有文字前会再次询问，采用后可撤销。
 3. 在报道资料中填入已核实的城市或地区，地点可以留空。作者来自账号，公开署名需要通过原有创作者审核。最后编辑时间取自设备，与发布时间分开显示。事件发生时间和拍摄时间需要另行核实。避免公开住址或敏感的精确位置。
 4. 配图能说明画面里有什么。人物身份、事件日期、发生地点、原因和影响需要另行核实，并在文中注明信息来源。预览后再提交审核。
 

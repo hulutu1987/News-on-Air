@@ -3,12 +3,33 @@
 </p>
 <h1 align="center">News on Air (NoA)</h1>
 <p align="center">Ten global headlines, a 24-hour wire and a personal feed for iOS and Android.</p>
-<p align="center"><strong><a href="https://github.com/hulutu1987/onAir/releases/download/v1.2.1/News-on-Air-1.2.1.apk">Download News on Air for Android · APK</a></strong> &nbsp; Android 10+ · 71.1 MiB · <a href="https://github.com/hulutu1987/onAir/releases/download/v1.2.1/News-on-Air-1.2.1.apk.sha256">SHA-256</a><br>Open the APK to install. The hosted news feed connects automatically.</p>
-<p align="center"><a href="README.zh-CN.md">简体中文</a> · <a href="https://github.com/hulutu1987/onAir/releases/tag/v1.2.1">Release 1.2.1</a> · <a href="docs/screenshots/README.md">Screenshot guide</a> · <a href="https://github.com/hulutu1987/onAir/archive/refs/heads/main.zip">Download source</a> · <a href="Service/SELF_HOSTING.md">Self-hosting</a> · <a href="docs/recommendations.md">X algorithm</a></p>
+<p align="center"><strong><a href="https://github.com/hulutu1987/onAir/releases/download/v1.3.0/News-on-Air-1.3.0.apk">Download News on Air 1.3.0 for Android · APK</a></strong> &nbsp; Android 10+ · 71.1 MiB · <a href="https://github.com/hulutu1987/onAir/releases/download/v1.3.0/News-on-Air-1.3.0.apk.sha256">SHA-256</a><br>Open the APK to install. The hosted news feed connects automatically.</p>
+<p align="center"><a href="README.zh-CN.md">简体中文</a> · <a href="https://github.com/hulutu1987/onAir/releases/tag/v1.3.0">Release 1.3.0</a> · <a href="docs/screenshots/README.md">Screenshot guide</a> · <a href="https://github.com/hulutu1987/onAir/archive/refs/heads/main.zip">Download source</a> · <a href="Service/SELF_HOSTING.md">Self-hosting</a> · <a href="docs/recommendations.md">X algorithm</a></p>
+
+**Upgrading from GitHub 1.2.0 or 1.2.1?** Open the APK and tap **Update** to keep your data. Leave the existing app installed. The GitHub APK cannot upgrade private test builds. [Check your edition before installing](Android/README.md#install-news-on-air).
+
+## New in 1.3.0 · AI photo reports
+
+In **Write**, add a photo and tap **AI report**. Choose a language, then tap **Send selected photo**. Review the suggested caption, headline and story. Use just the caption or bring the entire draft into the editor.
+
+<table>
+  <tr>
+    <td width="50%" align="center" valign="top">
+      <a href="docs/screenshots/ai-report-consent.png"><img src="docs/screenshots/previews/ai-report-consent.jpg" width="270" alt="Pixel 9a · Review the selected image and approve one AI request"></a><br>
+      <strong>Choose the photo and language</strong>
+    </td>
+    <td width="50%" align="center" valign="top">
+      <a href="docs/screenshots/ai-report-review.png"><img src="docs/screenshots/previews/ai-report-review.jpg" width="270" alt="Pixel 9a · Check the suggested caption, headline and story"></a><br>
+      <strong>Edit the draft before applying it</strong>
+    </td>
+  </tr>
+</table>
+
+[Follow the steps on Pixel 9a](docs/screenshots/README.md#pixel-13) · The test build used the live AI service with a sample byline and location.
 
 ## Inside News on Air
 
-News on Air was previously called onAir. Install the new APK over the 1.2.0 GitHub build to keep your data. Some of these Pixel 9a and iPhone screenshots show the earlier name. Select a screen to see it full size.
+News on Air was previously called onAir. Some of these Pixel 9a and iPhone screenshots show the earlier name. Select a screen to see it full size.
 
 **1.2.0 on Pixel 9a** · [Switch languages in 24h Live](docs/screenshots/README.md#pixel-12) · [Highlight passages](docs/screenshots/highlight.png) · [Check source credits](docs/screenshots/article-credit.png) · [Review Gemma edits](docs/screenshots/proofreading.png)
 
@@ -85,10 +106,8 @@ News on Air was previously called onAir. Install the new APK over the 1.2.0 GitH
 
 ### Write a report from one photo
 
-The photo editor is available in the 1.3.0 source for iOS and Android. The downloadable 1.2.1 APK predates this feature.
-
 1. Open **Write**, choose a brief (300 characters), report (1,000) or feature (2,000), add a photo and tap **AI report**. Choose one image and a language. English, Simplified Chinese, Traditional Chinese and the device language are available.
-2. Confirm the selected image. Google Gemma 4 screens it and suggests a caption, headline, lead and supporting detail. Edit the suggestion, then select **Use caption** or **Use report**. Replacing existing copy requires confirmation. Undo restores the prior text and caption.
+2. Tap **Send selected photo**. Google Gemma 4 screens the image and suggests a caption, headline, lead and supporting details. Edit the suggestion, then select **Use caption** or **Use report**. Replacing existing copy requires confirmation. Undo restores the prior text and caption.
 3. Add a confirmed city or district, or leave the location blank. The byline comes from your account. Publishing still requires creator verification. The device records the last edit separately from the publication time.
 4. Verify who, what, when and where with sources you can cite. Explain why and how only when supported by your reporting. Check the preview before submitting.
 
