@@ -3,6 +3,7 @@
 </p>
 <h1 align="center">onAir 全球新闻聚合</h1>
 <p align="center">浏览全球十大头条，按兴趣追踪快讯。支持 iPhone 和安卓，可自行部署。</p>
+<p align="center"><strong><a href="https://github.com/hulutu1987/onAir/releases/download/v1.2.0/onAir-1.2.0.apk">下载 onAir 安卓安装包 · APK</a></strong> &nbsp; Android 10+ · 71.1 MiB · <a href="https://github.com/hulutu1987/onAir/releases/download/v1.2.0/onAir-1.2.0.apk.sha256">SHA-256</a><br>安装后联网即可阅读，无需配置服务器。</p>
 <p align="center"><a href="README.md">English</a> · <a href="https://github.com/hulutu1987/onAir/releases/tag/v1.2.0">1.2.0 发布说明</a> · <a href="docs/screenshots/README.md">图文使用指南</a> · <a href="https://github.com/hulutu1987/onAir/archive/refs/heads/main.zip">下载源码</a> · <a href="Service/SELF_HOSTING.md">自部署</a> · <a href="docs/recommendations.md#中文说明">X 算法融入</a></p>
 
 ## 功能截图
@@ -84,7 +85,7 @@ onAir 包含原生 iOS 和 Android 客户端、新闻采集与排名、账号与
 - 创作者有短、中、长三种稿件模板，可以编辑图片、上传视频和同步草稿。支持本地整理段落、拆分长段、项目符号、编号、引用和清除格式。经逐次确认后，可用 Cloudflare 上运行的 **Google Gemma 4** 校对稿件，预览后自行决定是否采用。读者可评论、评分、举报或导出带署名的图片和 PDF。
 - 通过设备配对同步账号、兴趣、收藏和草稿。运营者自行管理审核、客服和数据。
 
-## 先在本机试用
+## 从源码在本机试用
 
 下载 ZIP 并解压后，在项目根目录打开终端。也可以用 Git 克隆。以下命令使用 Node.js 24 和 npm。
 
@@ -108,7 +109,7 @@ node Tools/smoke.mjs
 | Mac | 安装 Xcode 和 Node.js 后运行 `./启动onAir.command` |
 | 跨设备公网服务 | 按[完整部署步骤](Service/SELF_HOSTING.md) 配置自己的 Cloudflare 和 Firebase，包含采集、排名、社区 API 及网页四个服务 |
 
-公开版默认使用不可访问的示例域名，避免连接作者的生产服务。复制下方命令，把四个参数换成你自己的 Workers 子域名前缀、Firebase 项目 ID、应用标识和公开客服邮箱。首次保留 `--dry-run` 检查参数，确认后删除该选项再运行一次，自动改写两端和服务的对应配置。请在全新副本中执行。
+从源码自行编译时，默认的示例域名不会连接运营服务。直接下载的 Android APK 已连接 onAir 云服务，可跳过本节。复制下方命令，把四个参数换成你自己的 Workers 子域名前缀、Firebase 项目 ID、应用标识和公开客服邮箱。首次保留 `--dry-run` 检查参数，确认后删除该选项再运行一次，自动改写两端和服务的对应配置。请在全新副本中执行。
 
 ```sh
 node Tools/configure.mjs --tenant my-tenant --project my-project-id \

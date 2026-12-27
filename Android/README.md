@@ -2,6 +2,12 @@
 
 The native Kotlin and Jetpack Compose app supports Android 10 (API 29) and later. It shares the same onAir service and reader assets as the iOS client. Home, 24h Live, interests, story playback, exports, writing and account tools are in `app/src/main`. The module contains no feed snapshot or operator credentials.
 
+## Install on an Android phone
+
+[Download the signed APK for Android 10 or later](https://github.com/hulutu1987/onAir/releases/download/v1.2.0/onAir-1.2.0.apk) · [SHA-256](https://github.com/hulutu1987/onAir/releases/download/v1.2.0/onAir-1.2.0.apk.sha256)
+
+Open the downloaded file and tap **Install**. The APK connects to the hosted onAir service automatically and creates a separate session for each installation. The build instructions below are for developers running their own service. If a test version with a different signature is installed, keep it until you have backed up drafts and account recovery details. Uninstalling can remove local notes.
+
 ## Build from source
 
 Open this directory in Android Studio, or install JDK 17 or 21, Android SDK Platform 36 and the Android SDK Build Tools. Set `ANDROID_HOME` or let Android Studio create `local.properties`. Run from `Android/` with the included Gradle wrapper. The first build downloads dependencies.
