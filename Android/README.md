@@ -4,7 +4,7 @@ The native Kotlin and Jetpack Compose app supports Android 10 (API 29) and later
 
 ## Install News on Air
 
-[Download News on Air 1.3.0 for Android 10 or later](https://github.com/hulutu1987/onAir/releases/download/v1.3.0/News-on-Air-1.3.0.apk) · [SHA-256](https://github.com/hulutu1987/onAir/releases/download/v1.3.0/News-on-Air-1.3.0.apk.sha256)
+[Download News on Air 1.3.0 for Android 10 or later](https://github.com/hulutu1987/News-on-Air/releases/download/v1.3.0/News-on-Air-1.3.0.apk) · [SHA-256](https://github.com/hulutu1987/News-on-Air/releases/download/v1.3.0/News-on-Air-1.3.0.apk.sha256)
 
 - **First install.** Open the APK and tap **Install**. The signed app connects to the hosted News on Air service automatically. No server configuration is needed.
 - **Upgrade from GitHub 1.2.0 or 1.2.1.** Open the APK on the same device and tap **Update**. The package name and signing certificate match those releases. Keep the existing app installed and leave its storage intact to preserve local data, including notes and highlights.

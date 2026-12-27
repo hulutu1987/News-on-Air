@@ -2,9 +2,9 @@
   <a href="iOS/Resources/Assets.xcassets/AppIcon.appiconset/icon.png"><img src="docs/logo.png" width="96" height="96" alt="News on Air 老鹰图标"></a>
 </p>
 <h1 align="center">News on Air（NoA）</h1>
-<p align="center">浏览全球十大头条，按兴趣追踪快讯。支持 iPhone 和安卓，可自行部署。</p>
-<p align="center"><strong><a href="https://github.com/hulutu1987/onAir/releases/download/v1.3.0/News-on-Air-1.3.0.apk">下载 News on Air 1.3.0 安卓安装包 · APK</a></strong> &nbsp; Android 10+ · 71.1 MiB · <a href="https://github.com/hulutu1987/onAir/releases/download/v1.3.0/News-on-Air-1.3.0.apk.sha256">SHA-256</a><br>安装后联网即可阅读，无需配置服务器。</p>
-<p align="center"><a href="README.md">English</a> · <a href="https://github.com/hulutu1987/onAir/releases/tag/v1.3.0">1.3.0 发布说明</a> · <a href="docs/screenshots/README.md">图文使用指南</a> · <a href="https://github.com/hulutu1987/onAir/archive/refs/heads/main.zip">下载源码</a> · <a href="Service/SELF_HOSTING.md">自部署</a> · <a href="docs/recommendations.md#中文说明">X 算法融入</a></p>
+<p align="center">浏览全球十大热点，按类别筛选 24 小时快讯，阅读个性化推荐。查看报道来源，或用 Google Gemma 根据照片生成可编辑的新闻初稿。</p>
+<p align="center"><strong><a href="https://github.com/hulutu1987/News-on-Air/releases/download/v1.3.0/News-on-Air-1.3.0.apk">下载 News on Air 1.3.0 安卓安装包 · APK</a></strong> &nbsp; Android 10+ · 71.1 MiB · <a href="https://github.com/hulutu1987/News-on-Air/releases/download/v1.3.0/News-on-Air-1.3.0.apk.sha256">SHA-256</a><br>安装后联网即可阅读，无需配置服务器。<br><a href="iOS/README.md">iPhone 和 iPad · 使用 Xcode 编译和签名</a></p>
+<p align="center"><a href="README.md">English</a> · <a href="https://github.com/hulutu1987/News-on-Air/releases/tag/v1.3.0">1.3.0 发布说明</a> · <a href="docs/screenshots/README.md">图文使用指南</a> · <a href="https://github.com/hulutu1987/News-on-Air/archive/refs/heads/main.zip">下载源码</a> · <a href="Service/SELF_HOSTING.md">自部署</a> · <a href="docs/recommendations.md#中文说明">X 算法融入</a></p>
 
 **从 GitHub 1.2.0 或 1.2.1 升级**　打开新版 APK，点「更新」即可保留原有数据。请勿卸载旧版。GitHub 安装包无法覆盖升级内部测试版。若系统提示签名冲突，请先查看[安卓安装指南](Android/README.md#install-news-on-air)。
 
@@ -120,8 +120,8 @@ News on Air 包含原生 iOS 和 Android 客户端、新闻采集与排名、账
 下载 ZIP 并解压后，在项目根目录打开终端。也可以用 Git 克隆。以下命令使用 Node.js 24 和 npm。
 
 ```sh
-git clone https://github.com/hulutu1987/onAir.git
-cd onAir
+git clone https://github.com/hulutu1987/News-on-Air.git
+cd News-on-Air
 npm ci --prefix Service
 node Tools/smoke.mjs
 ```

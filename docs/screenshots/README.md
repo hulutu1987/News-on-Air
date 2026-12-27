@@ -2,7 +2,7 @@
 
 # News on Air (NoA) · App tour / 使用图解
 
-[English](../../README.md) · [简体中文](../../README.zh-CN.md) · [Android 1.3.0 APK / 安卓安装包](https://github.com/hulutu1987/onAir/releases/download/v1.3.0/News-on-Air-1.3.0.apk) · [Logo and screenshots / 图标与截图下载](https://github.com/hulutu1987/onAir/releases/download/v1.3.0/News-on-Air-Logo-and-Screenshots.zip)
+[English](../../README.md) · [简体中文](../../README.zh-CN.md) · [Android 1.3.0 APK / 安卓安装包](https://github.com/hulutu1987/News-on-Air/releases/download/v1.3.0/News-on-Air-1.3.0.apk) · [Logo and screenshots / 图标与截图下载](https://github.com/hulutu1987/News-on-Air/releases/download/v1.3.0/News-on-Air-Logo-and-Screenshots.zip)
 
 Select a screenshot to open the full capture. **Top 10** shows News on Air 1.2.1 on a Pixel 9a. Earlier Android and iPhone screens may show the original name, onAir.
 

@@ -2,9 +2,9 @@
   <a href="iOS/Resources/Assets.xcassets/AppIcon.appiconset/icon.png"><img src="docs/logo.png" width="96" height="96" alt="News on Air eagle app icon"></a>
 </p>
 <h1 align="center">News on Air (NoA)</h1>
-<p align="center">Ten global headlines, a 24-hour wire and a personal feed for iOS and Android.</p>
-<p align="center"><strong><a href="https://github.com/hulutu1987/onAir/releases/download/v1.3.0/News-on-Air-1.3.0.apk">Download News on Air 1.3.0 for Android · APK</a></strong> &nbsp; Android 10+ · 71.1 MiB · <a href="https://github.com/hulutu1987/onAir/releases/download/v1.3.0/News-on-Air-1.3.0.apk.sha256">SHA-256</a><br>Open the APK to install. The hosted news feed connects automatically.</p>
-<p align="center"><a href="README.zh-CN.md">简体中文</a> · <a href="https://github.com/hulutu1987/onAir/releases/tag/v1.3.0">Release 1.3.0</a> · <a href="docs/screenshots/README.md">Screenshot guide</a> · <a href="https://github.com/hulutu1987/onAir/archive/refs/heads/main.zip">Download source</a> · <a href="Service/SELF_HOSTING.md">Self-hosting</a> · <a href="docs/recommendations.md">X algorithm</a></p>
+<p align="center">Follow the global Top 10, filter 24h Live by topic and read stories picked for your interests. Check the sources or turn a photo into an editable news draft with Google Gemma.</p>
+<p align="center"><strong><a href="https://github.com/hulutu1987/News-on-Air/releases/download/v1.3.0/News-on-Air-1.3.0.apk">Download News on Air 1.3.0 for Android · APK</a></strong> &nbsp; Android 10+ · 71.1 MiB · <a href="https://github.com/hulutu1987/News-on-Air/releases/download/v1.3.0/News-on-Air-1.3.0.apk.sha256">SHA-256</a><br>Open the APK to install. The hosted news feed connects automatically.<br><a href="iOS/README.md">iPhone and iPad · Build and sign with Xcode</a></p>
+<p align="center"><a href="README.zh-CN.md">简体中文</a> · <a href="https://github.com/hulutu1987/News-on-Air/releases/tag/v1.3.0">Release 1.3.0</a> · <a href="docs/screenshots/README.md">Screenshot guide</a> · <a href="https://github.com/hulutu1987/News-on-Air/archive/refs/heads/main.zip">Download source</a> · <a href="Service/SELF_HOSTING.md">Self-hosting</a> · <a href="docs/recommendations.md">X algorithm</a></p>
 
 **Upgrading from GitHub 1.2.0 or 1.2.1?** Open the APK and tap **Update** to keep your data. Leave the existing app installed. The GitHub APK cannot upgrade private test builds. [Check your edition before installing](Android/README.md#install-news-on-air).
 
@@ -120,8 +120,8 @@ When you build from source, the default service URLs end in `.invalid`. The preb
 Install Node.js 24 with npm. Download the ZIP above and open the extracted folder, or clone with Git.
 
 ```sh
-git clone https://github.com/hulutu1987/onAir.git
-cd onAir
+git clone https://github.com/hulutu1987/News-on-Air.git
+cd News-on-Air
 npm ci --prefix Service
 node Tools/smoke.mjs
 ```
