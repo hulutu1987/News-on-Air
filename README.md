@@ -1,14 +1,14 @@
 <p align="center">
-  <a href="iOS/Resources/Assets.xcassets/AppIcon.appiconset/icon.png"><img src="docs/logo.png" width="96" height="96" alt="onAir eagle app icon"></a>
+  <a href="iOS/Resources/Assets.xcassets/AppIcon.appiconset/icon.png"><img src="docs/logo.png" width="96" height="96" alt="News on Air eagle app icon"></a>
 </p>
-<h1 align="center">onAir</h1>
+<h1 align="center">News on Air (NoA)</h1>
 <p align="center">Ten global headlines, a 24-hour wire and a personal feed for iOS and Android.</p>
-<p align="center"><strong><a href="https://github.com/hulutu1987/onAir/releases/download/v1.2.0/onAir-1.2.0.apk">Download onAir for Android · APK</a></strong> &nbsp; Android 10+ · 71.1 MiB · <a href="https://github.com/hulutu1987/onAir/releases/download/v1.2.0/onAir-1.2.0.apk.sha256">SHA-256</a><br>Open the APK to install. The hosted news feed connects automatically.</p>
-<p align="center"><a href="README.zh-CN.md">简体中文</a> · <a href="https://github.com/hulutu1987/onAir/releases/tag/v1.2.0">Release 1.2.0</a> · <a href="docs/screenshots/README.md">Screenshot guide</a> · <a href="https://github.com/hulutu1987/onAir/archive/refs/heads/main.zip">Download source</a> · <a href="Service/SELF_HOSTING.md">Self-hosting</a> · <a href="docs/recommendations.md">X algorithm</a></p>
+<p align="center"><strong><a href="https://github.com/hulutu1987/onAir/releases/download/v1.2.1/News-on-Air-1.2.1.apk">Download News on Air for Android · APK</a></strong> &nbsp; Android 10+ · 71.1 MiB · <a href="https://github.com/hulutu1987/onAir/releases/download/v1.2.1/News-on-Air-1.2.1.apk.sha256">SHA-256</a><br>Open the APK to install. The hosted news feed connects automatically.</p>
+<p align="center"><a href="README.zh-CN.md">简体中文</a> · <a href="https://github.com/hulutu1987/onAir/releases/tag/v1.2.1">Release 1.2.1</a> · <a href="docs/screenshots/README.md">Screenshot guide</a> · <a href="https://github.com/hulutu1987/onAir/archive/refs/heads/main.zip">Download source</a> · <a href="Service/SELF_HOSTING.md">Self-hosting</a> · <a href="docs/recommendations.md">X algorithm</a></p>
 
-## Inside onAir
+## Inside News on Air
 
-Captured on Pixel 9a and iPhone. Select a screen for the full-size image.
+News on Air was previously called onAir. Install the new APK over the 1.2.0 GitHub build to keep your data. Some of these Pixel 9a and iPhone screenshots show the earlier name. Select a screen to see it full size.
 
 **1.2.0 on Pixel 9a** · [Switch languages in 24h Live](docs/screenshots/README.md#pixel-12) · [Highlight passages](docs/screenshots/highlight.png) · [Check source credits](docs/screenshots/article-credit.png) · [Review Gemma edits](docs/screenshots/proofreading.png)
 
@@ -71,7 +71,7 @@ Captured on Pixel 9a and iPhone. Select a screen for the full-size image.
   </tr>
 </table>
 
-**Recommendations adapted from [X’s open-source algorithm](https://github.com/xai-org/x-algorithm).** onAir uses its own weights for saves, ratings, reposts, comments and reports to order Interests and select important alerts. [See the weights and privacy controls](docs/recommendations.md).
+**Recommendations adapted from [X’s open-source algorithm](https://github.com/xai-org/x-algorithm).** News on Air uses its own weights for saves, ratings, reposts, comments and reports to order Interests and select important alerts. [See the weights and privacy controls](docs/recommendations.md).
 
 ## What you can run
 
@@ -83,7 +83,7 @@ Captured on Pixel 9a and iPhone. Select a screen for the full-size image.
 - **Report.** Write short, medium or long reports with photos or video, save drafts and export credited images and PDFs. Clean up paragraphs, split long ones, make lists or format quotes locally. With your confirmation, **Google Gemma 4** on Cloudflare can suggest copyedits for review. You decide what to apply. The hosted service handles creator verification, comments, ratings, reports and moderation.
 - **Sync.** Pair devices to share saved stories, drafts, preferences and account state across platforms. Host the collector, ranking service, community API and web reader under your own accounts.
 
-When you build from source, the default service URLs end in `.invalid`. The prebuilt Android APK above connects to the hosted onAir service. The repository contains the applications, backend, deployment tooling and tests. You provide live sources, hosting and any credentials required by the features you enable.
+When you build from source, the default service URLs end in `.invalid`. The prebuilt Android APK above connects to the hosted News on Air service. The repository contains the applications, backend, deployment tooling and tests. You provide live sources, hosting and any credentials required by the features you enable.
 
 ## Run the source locally
 
@@ -150,4 +150,4 @@ The last command builds all four Workers locally. Some tests require the optiona
 
 ## License
 
-Copyright (c) 2026 hulutu1987. The original onAir software is available under the [MIT License](LICENSE). You may use, modify, self-host, redistribute and sell copies. Keep the copyright and permission notice with copies or substantial portions. [Third-party components and publisher content](THIRD_PARTY.md) retain their own terms.
+Copyright (c) 2026 hulutu1987. The original News on Air software is available under the [MIT License](LICENSE). You may use, modify, self-host, redistribute and sell copies. Keep the copyright and permission notice with copies or substantial portions. [Third-party components and publisher content](THIRD_PARTY.md) retain their own terms.

@@ -351,7 +351,7 @@ internal fun SharedBulletin(vm: NewsVM, item: WireItem, back: () -> Unit) {
                 Icon(Icons.Outlined.Share, "Share update", tint = Signal)
             }
         }
-        Text("onAir  ·  Shared update", color = Signal, fontWeight = FontWeight.Bold)
+        Text("$AppName  ·  Shared update", color = Signal, fontWeight = FontWeight.Bold)
         Text(lines.title, fontSize = 26.sp, lineHeight = 32.sp, color = Ink, fontWeight = FontWeight.Bold)
         Text((item.postByline ?: item.source) + "  ·  " + stamp(item.publishedAt.toString(), true) +
             language.attribution(item, lines), color = Muted, fontSize = 14.sp)

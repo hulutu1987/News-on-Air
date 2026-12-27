@@ -3,7 +3,7 @@ set -eu
 cd "${0:A:h}"
 . Tools/node-runtime.zsh
 if [[ -s .build-live/community/device.json ]]; then
-  echo "onAir 已迁至云端，手机无需本机服务。"
+  echo "News on Air 已迁至云端，手机无需本机服务。"
   node Tools/community-status.mjs
   exit 0
 fi

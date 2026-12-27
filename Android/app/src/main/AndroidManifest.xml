@@ -21,7 +21,7 @@
         <package android:name="org.telegram.messenger.web"/>
         <package android:name="jp.naver.line.android"/>
     </queries>
-    <application android:name="android.app.Application" android:label="onAir"
+    <application android:name="android.app.Application" android:label="News on Air"
         android:theme="@style/NewsTheme" android:hardwareAccelerated="true" android:allowBackup="false" android:fullBackupContent="false"
         android:dataExtractionRules="@xml/data_extraction_rules"
         android:networkSecurityConfig="@xml/network_security_config"

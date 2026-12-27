@@ -205,7 +205,7 @@ struct ReaderChecks {
         precondition(item(media, -1, url: page).sharedEntry(for: media, now: now) == nil)
         precondition(item(media, 0, url: page).sharedEntry(for: "other", now: now) == nil)
         precondition(item(media, 0, url: page + "/other").sharedEntry(for: media, now: now) == nil)
-        print("Passed onAir public and legacy links, browser fallback, seven handoffs, encoding and archived bulletin checks.")
+        print("Passed News on Air public and legacy links, browser fallback, seven handoffs, encoding and archived bulletin checks.")
     }
 
     static func checkTopics() throws {

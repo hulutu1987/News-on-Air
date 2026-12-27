@@ -375,7 +375,7 @@ private fun BalanceDetails(me: JSONObject) {
         RewardRule(10, "At least two eligible local supervisors judge the original true with no opposing formal review.")
     }
     AccountSection("Reposts and links") {
-        RewardRule(5, "Share a distinct story in Interests. Sending a card or link outside onAir does not earn points.")
+        RewardRule(5, "Share a distinct story in Interests. Sending a card or link outside $AppName does not earn points.")
     }
     AccountSection {
         AccountNote("Rewards follow current eligibility. Removed stories and stories corrected as false lose their points, including repost rewards. Daily slots stay used.",

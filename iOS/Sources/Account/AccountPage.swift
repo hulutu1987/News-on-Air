@@ -378,7 +378,7 @@ struct ServiceSettings: View {
                 Text(
                     store.api.community || store.hasCloud
                         ? "Only connect to trusted HTTPS servers. Automatic library sync is available on the default community service."
-                        : "Connect to a trusted onAir server over HTTPS to load live stories."
+                        : "Connect to a trusted \(AppBrand.name) server over HTTPS to load live stories."
                 )
             }
             .disabled(store.cloudOnly || checking)
@@ -488,7 +488,7 @@ private struct PointsDetails: View {
                     rule("10", "At least two eligible local supervisors judge the story true with no opposing formal review.")
                 }
                 Section("Reposts and links") {
-                    rule("5", "Share a distinct story in Interests. Sending a card or link outside onAir does not earn points.")
+                    rule("5", "Share a distinct story in Interests. Sending a card or link outside \(AppBrand.name) does not earn points.")
                 }
                 Section {
                     Text("Rewards follow current eligibility. Removed stories and stories corrected as false lose their points, including repost rewards. Daily slots stay used.")

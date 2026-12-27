@@ -8,7 +8,7 @@ xcodebuild -quiet -project iOS/FieldNews.xcodeproj -scheme FieldNews \
     CODE_SIGN_IDENTITY=- CODE_SIGN_STYLE=Manual DEVELOPMENT_TEAM="" ENABLE_HARDENED_RUNTIME=YES \
     CODE_SIGN_INJECT_BASE_ENTITLEMENTS=NO build
 mkdir -p Preview
-out="Preview/onAir.app"
+out="Preview/News on Air.app"
 ditto ".build-mac/Build/Products/Release-maccatalyst/FieldNews.app" "$out"
 codesign --verify --strict "$out"
 echo "Mac 本机预览版已生成"

@@ -1,4 +1,4 @@
-# onAir 全球趋势服务
+# News on Air 全球趋势服务
 
 独立的 Cloudflare Worker **onair-trends** 通过私有服务绑定接收采集器的请求。没有面向公网的热榜写入口，不需要手机或 Mac 持续在线。采集器与趋势服务使用同一 Cloudflare 账号，仍会受同一账号的可用性和剩余额度影响。
 

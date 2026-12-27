@@ -339,7 +339,7 @@ final class WireNotifications {
                 testStatus = "Test sent to this phone."
             } else {
                 let content = UNMutableNotificationContent()
-                content.title = "onAir · Local test"
+                content.title = AppBrand.name + " · Local test"
                 content.body = "On-device notifications work. Tap to open 24h Live."
                 content.sound = .default
                 content.userInfo = ["kind": "wire", "priority": "test", "account": account]

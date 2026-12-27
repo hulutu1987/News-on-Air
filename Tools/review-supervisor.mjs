@@ -6,7 +6,7 @@ process.umask(0o077)
 const store = new Store()
 const term = createInterface({input:process.stdin,output:process.stdout})
 try {
-  console.log('onAir · 本机监督者审核\n请核验申请编号与实际居住国。仅限本机授权审核员操作。')
+  console.log('News on Air · 本机监督者审核\n请核验申请编号与实际居住国。仅限本机授权审核员操作。')
   const list=pendingSupervisors(store.db)
   if(!list.length) console.log('暂无待审申请。')
   else {

@@ -1,4 +1,4 @@
-# onAir · 新闻来源与首页时效
+# News on Air · 新闻来源与首页时效
 
 在 Service 目录使用 Node.js 24 或更新版本。先运行 `npm ci` 和 `node safety/setup.mjs`，再运行 `node --test feeds/feeds.test.mjs` 验证本地样例和快照。运行 `node feeds/index.mjs` 可联网试抓并查看首页与失败来源。历史样本只存在于测试目录，客户端不会将其打包或用来填充新闻列表。
 

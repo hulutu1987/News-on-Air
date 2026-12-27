@@ -22,11 +22,19 @@ struct Edition: View {
                 HStack(spacing: 10) {
                     Image("mark").resizable().frame(width: 36, height: 36)
                         .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
-                    Text("onAir").font(.system(size: 30, weight: .black)).tracking(-1.4).lineLimit(1)
-                        .minimumScaleFactor(0.75).layoutPriority(1).foregroundStyle(Color.ink)
-                    Spacer()
+                    ViewThatFits(in: .horizontal) {
+                        Text(AppBrand.name).font(.system(size: 30, weight: .black)).tracking(-1.4)
+                        Text(AppBrand.name).font(.system(size: 27, weight: .black)).tracking(-1.2)
+                        Text(AppBrand.name).font(.system(size: 24, weight: .black)).tracking(-1)
+                        Text(AppBrand.name).font(.system(size: 21, weight: .black)).tracking(-0.9)
+                        Text(AppBrand.shortName).font(.system(size: 26, weight: .black)).tracking(-1)
+                            .minimumScaleFactor(0.77)
+                    }
+                    .lineLimit(1).foregroundStyle(Color.ink)
+                    .accessibilityLabel(AppBrand.name)
+                    Spacer(minLength: 0)
                     Text(NewsDate.string(Date(), "EEE, MMM d")).font(.system(size: 12, weight: .medium)).lineLimit(1)
-                        .minimumScaleFactor(0.8)
+                        .minimumScaleFactor(0.8).layoutPriority(1)
                         .foregroundStyle(Color.mutedInk)
                     SearchButton()
                 }

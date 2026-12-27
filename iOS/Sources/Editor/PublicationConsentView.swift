@@ -33,11 +33,11 @@ struct PublishingPrivacy: View {
                     Label("Read without contributing", systemImage: "newspaper")
                         .font(.headline)
                     Text("You can read and translate news without agreeing to AI review. Translation and voice transcription run on your device.")
-                    Text("onAir uses an account on this device to sync preferences, bookmarks and private drafts. Opening a report may connect to the publisher or YouTube to load the full text or video. These providers can see your IP address. onAir keeps your account credentials private.")
+                    Text("\(AppBrand.name) uses an account on this device to sync preferences, bookmarks and private drafts. Opening a report may connect to the publisher or YouTube to load the full text or video. These providers can see your IP address. \(AppBrand.name) keeps your account credentials private.")
                 }
                 Section {
                     Text("Only share content you have the right to publish. Harassment, threats, sexual material, graphic violence and exploitation of children are prohibited.")
-                    Text("To check safety, onAir sends submitted text, link handles, captions, images, profile photos and comment transcripts to Cloudflare Workers AI. Reviewers check videos manually.")
+                    Text("To check safety, \(AppBrand.name) sends submitted text, link handles, captions, images, profile photos and comment transcripts to Cloudflare Workers AI. Reviewers check videos manually.")
                     Text("Account credentials, the creator contact field and original audio and video files are excluded from AI review. Keep private details out of public posts and comments.")
                     policy("Community terms", "terms", "doc.text")
                     policy("Privacy policy", "privacy", "hand.raised")

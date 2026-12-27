@@ -45,7 +45,7 @@ struct PlaybackCheck: View {
                 HStack {
                     Image("mark").resizable().frame(width: 40, height: 40)
                         .clipShape(RoundedRectangle(cornerRadius: 10))
-                    Text("onAir Test").font(.title.bold())
+                    Text("\(AppBrand.name) Test").font(.title.bold())
                     Spacer()
                     Label("Read only", systemImage: "lock").font(.caption)
                         .padding(8).background(.regularMaterial, in: Capsule())
@@ -102,7 +102,7 @@ struct PlaybackCheck: View {
     private var checkView: some View {
         VStack(spacing: 18) {
             Image("mark").resizable().frame(width: 80, height: 80).clipShape(RoundedRectangle(cornerRadius: 16))
-            Text("onAir Test").font(.largeTitle.bold())
+            Text("\(AppBrand.name) Test").font(.largeTitle.bold())
             Label("Isolated test service", systemImage: "lock.shield").foregroundStyle(.secondary)
             Text(status).font(.headline)
             if let published, let video = published.video {
@@ -173,7 +173,7 @@ struct PlaybackCheck: View {
                     input.draw(in: CGRect(x: 0, y: 0, width: 480, height: 480))
                     UIColor.black.withAlphaComponent(0.85).setFill()
                     UIRectFillUsingBlendMode(CGRect(x: 0, y: 394, width: 480, height: 86), .normal)
-                    ("onAir TEST" as NSString).draw(at: CGPoint(x: 110, y: 404), withAttributes: [
+                    ("\(AppBrand.shortName) TEST" as NSString).draw(at: CGPoint(x: 110, y: 404), withAttributes: [
                         .font: UIFont.systemFont(ofSize: 50, weight: .heavy), .foregroundColor: UIColor.white
                     ])
                 }

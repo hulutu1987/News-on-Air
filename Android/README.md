@@ -1,12 +1,12 @@
-# onAir for Android
+# News on Air (NoA) for Android
 
-The native Kotlin and Jetpack Compose app supports Android 10 (API 29) and later. It shares the same onAir service and reader assets as the iOS client. Home, 24h Live, interests, story playback, exports, writing and account tools are in `app/src/main`. The module contains no feed snapshot or operator credentials.
+The native Kotlin and Jetpack Compose app supports Android 10 (API 29) and later. It shares the same News on Air service and reader assets as the iOS client. Home, 24h Live, interests, story playback, exports, writing and account tools are in `app/src/main`. The module contains no feed snapshot or operator credentials.
 
-## Install on an Android phone
+## Install News on Air
 
-[Download the signed APK for Android 10 or later](https://github.com/hulutu1987/onAir/releases/download/v1.2.0/onAir-1.2.0.apk) · [SHA-256](https://github.com/hulutu1987/onAir/releases/download/v1.2.0/onAir-1.2.0.apk.sha256)
+[Download News on Air 1.2.1 for Android 10 or later](https://github.com/hulutu1987/onAir/releases/download/v1.2.1/News-on-Air-1.2.1.apk) · [SHA-256](https://github.com/hulutu1987/onAir/releases/download/v1.2.1/News-on-Air-1.2.1.apk.sha256)
 
-Open the downloaded file and tap **Install**. The APK connects to the hosted onAir service automatically and creates a separate session for each installation. The build instructions below are for developers running their own service. If a test version with a different signature is installed, keep it until you have backed up drafts and account recovery details. Uninstalling can remove local notes.
+Open the downloaded file and tap **Install**. The signed APK connects to the hosted News on Air service automatically and creates a separate session for each installation. To update the GitHub edition of onAir 1.2.0, install the new APK over it. The package name and signing certificate are unchanged. The build instructions below are for developers running their own service. If a test version with a different signature is installed, keep it until you have backed up drafts and account recovery details. Uninstalling can remove local notes.
 
 ## Build from source
 

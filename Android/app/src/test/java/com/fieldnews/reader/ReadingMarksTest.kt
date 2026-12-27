@@ -80,7 +80,7 @@ class ReadingMarksTest {
         val mark = pick("second").copy(note = "private note", language = "zh")
         val link = checkNotNull(StoryLinks.card(article))
         val text = mark.sharedText(link)
-        assertEquals("“second”\n\nA. Reporter · AP · Chinese translation\nhttps://apnews.com/article/news\n\nonAir · $link", text)
+        assertEquals("“second”\n\nA. Reporter · AP · Chinese translation\nhttps://apnews.com/article/news\n\nNews on Air · $link", text)
         assertEquals(article, StoryLinks.parse(link))
         assertFalse(text.contains("private"))
         assertFalse(text.contains("After"))
@@ -102,6 +102,6 @@ class ReadingMarksTest {
     @Test fun creatorQuotesKeepTheAuthorWithoutAnInventedPublisherOrEmptyUrl() {
         val quote = QuoteBlock("creator", "Alex R.", "", "", "Local event").selection(0, 5)!!
         val link = "onair://story/post-local"
-        assertEquals("“Local”\n\nAlex R.\n\nonAir · $link", quote.sharedText(link))
+        assertEquals("“Local”\n\nAlex R.\n\nNews on Air · $link", quote.sharedText(link))
     }
 }

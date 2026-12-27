@@ -1,4 +1,4 @@
-# onAir for iPhone and iPad
+# News on Air (NoA) for iPhone and iPad
 
 The SwiftUI app targets iOS and iPadOS 18 or later. Open [FieldNews.xcodeproj](FieldNews.xcodeproj) in Xcode and select the **FieldNews** scheme. The project includes the reader scripts, publisher allowlist, app icons and privacy manifest. No additional Swift packages are required.
 

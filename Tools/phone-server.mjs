@@ -25,6 +25,6 @@ const server=createServer({key:read('phone.key'),cert, minVersion:'TLSv1.2',requ
   handle(req,res)
 })
 server.listen(Number(port),hostname,()=>{
-  console.log('onAir iPhone 本地测试服务已启动，请让手机与 Mac 保持在同一无线网络。')
+  console.log('News on Air iPhone 本地测试服务已启动，请让手机与 Mac 保持在同一无线网络。')
   scheduleNews(store)
 })

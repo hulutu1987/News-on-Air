@@ -8,7 +8,7 @@ extension ReaderChecks {
         let other = HighlightArchive(account: "B", story: "1", root: root)
         let story = HighlightArchive(account: "A", story: "2", root: root)
         let url = URL(string: "https://example.org/coverage")!
-        let onAir = NewsLink(id: "feed-" + String(repeating: "a", count: 24))!.publicURL!
+        let articleLink = NewsLink(id: "feed-" + String(repeating: "a", count: 24))!.publicURL!
         let first = "🌍 更新 • one", second = "Two — santé!"
         func block(_ section: String = "report", source: URL? = url, language: String? = nil) -> ReadingPassage {
             ReadingPassage([first, second], section: section, credit: "Actual Media · Writer", source: source,
@@ -24,9 +24,11 @@ extension ReaderChecks {
                       NSRange(location: NSNotFound, length: 1), NSRange(location: 5, length: Int.max)] {
             precondition(original.selection(range) == nil)
         }
-        let shared = mark.shareText(permalink: onAir)
+        let shared = mark.shareText(permalink: articleLink)
         precondition(shared.contains(quote) && shared.contains(url.absoluteString) && shared.contains(mark.credit))
-        precondition(shared.contains(onAir.absoluteString) && !shared.contains(mark.note))
+        precondition(shared.hasSuffix("News on Air · " + articleLink.absoluteString) && !shared.contains(mark.note))
+        precondition(mark.shareText(permalink: nil).hasSuffix("News on Air"))
+        precondition(AppBrand.name == "News on Air" && AppBrand.shortName == "NoA")
         precondition(!mark.shareText(permalink: URL(string: "https://example.invalid/private")).contains("private"))
         let adjacent = original.selection(NSRange(location: 0, length: mark.offset))!
         let overlapping = original.selection(NSRange(location: mark.offset + 1, length: 2))!
@@ -35,7 +37,7 @@ extension ReaderChecks {
         let sameWords = translated.selection(mark.range)!
         precondition(!original.includes(sameWords) && !translated.includes(mark) && !mark.overlaps(sameWords))
         precondition(!block(language: "fr").includes(sameWords) && !block("lead").includes(mark))
-        precondition(!block(source: nil).includes(mark) && sameWords.shareText(permalink: onAir).contains("Translation"))
+        precondition(!block(source: nil).includes(mark) && sameWords.shareText(permalink: articleLink).contains("Translation"))
         print("Passed Unicode, cross-paragraph excerpts, source, local notes and translation boundaries.")
         try archive.write([mark, adjacent])
         var saved = try archive.read()

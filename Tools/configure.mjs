@@ -4,7 +4,7 @@ import {readFileSync, writeFileSync, lstatSync} from 'node:fs'
 import {parseArgs} from 'node:util'
 import {emailAddress} from '../Service/share/support.mjs'
 
-const usage = `Run in a fresh onAir checkout:
+const usage = `Run in a fresh News on Air checkout:
 node Tools/configure.mjs --tenant my-tenant --project my-project-id \\
   --app-id org.example.reader --contact desk@example.org [--dry-run]
 Use your workers.dev tenant label, Firebase project ID, unique app ID and public support email.

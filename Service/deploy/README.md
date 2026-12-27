@@ -1,4 +1,4 @@
-# onAir 可选的 Linux 采集服务
+# News on Air 可选的 Linux 采集服务
 
 [发布程序](../remote.mjs)执行一次联网抓取、审核、排名和发布，结束即退出。使用前先按[自主部署指南](../SELF_HOSTING.md)设置项目和数据库，暂停其他采集程序。自行准备有权使用的[已核准资料图](../safety/portable.md)。本仓库不分发第三方资料图库。
 

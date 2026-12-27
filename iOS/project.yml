@@ -11,8 +11,8 @@ settings:
     "IPHONEOS_DEPLOYMENT_TARGET[sdk=macosx*]": "26.0"
     MACOSX_DEPLOYMENT_TARGET: "26.0"
     SUPPORTED_PLATFORMS: "iphoneos iphonesimulator macosx"
-    CURRENT_PROJECT_VERSION: 12
-    MARKETING_VERSION: "1.2.0"
+    CURRENT_PROJECT_VERSION: 13
+    MARKETING_VERSION: "1.2.1"
     GENERATE_INFOPLIST_FILE: YES
     CODE_SIGN_STYLE: Automatic
 targets:
@@ -34,8 +34,8 @@ targets:
     info:
       path: Info.plist
       properties:
-        CFBundleDisplayName: onAir
-        CFBundleName: onAir
+        CFBundleDisplayName: News on Air
+        CFBundleName: News on Air
         CFBundleShortVersionString: "$(MARKETING_VERSION)"
         CFBundleVersion: "$(CURRENT_PROJECT_VERSION)"
         UILaunchScreen: {}
@@ -47,7 +47,7 @@ targets:
         CFBundleURLTypes:
           - CFBundleURLName: com.example.onair.story
             CFBundleURLSchemes: [onair, newsman, newsmaker]
-        NSPhotoLibraryAddUsageDescription: Save a news photo with onAir and the photographer or publisher credited on the image.
+        NSPhotoLibraryAddUsageDescription: Save a news photo with News on Air and the photographer or publisher credited on the image.
         UISupportedInterfaceOrientations:
           - UIInterfaceOrientationPortrait
           - UIInterfaceOrientationLandscapeLeft

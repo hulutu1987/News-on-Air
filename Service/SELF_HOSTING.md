@@ -1,4 +1,4 @@
-# Self-host onAir
+# Self-host News on Air
 
 Run the commands from the repository root using Node.js 24 and a POSIX shell. Use accounts and projects you control. The repository contains no shared backend account, signing identity, administrator password or media archive. You can build and test all four Worker bundles locally without cloud credentials.
 
@@ -9,7 +9,7 @@ Run the commands from the repository root using Node.js 24 and a POSIX shell. Us
 | `onair` | Serves story cards, the public reader and support pages | HTTPS and a private binding to the API |
 | `onair-collector` | Collects and screens publishers' feeds, then commits a verified edition | Alternating one-minute checks, Firebase writes and private calls to ranking and API services |
 
-The two collector roles share infrastructure. The API uses one ordered account database. Review your [Workers limits](https://developers.cloudflare.com/workers/platform/limits/), [Durable Objects usage](https://developers.cloudflare.com/durable-objects/platform/pricing/), AI, image processing and [Firebase quotas](https://firebase.google.com/pricing). Collection, media and reader traffic consume resources. Decide on a budget and alert thresholds before enabling scheduled work. MIT covers onAir code. Check rights to display, process, redistribute or download third-party media separately.
+The two collector roles share infrastructure. The API uses one ordered account database. Review your [Workers limits](https://developers.cloudflare.com/workers/platform/limits/), [Durable Objects usage](https://developers.cloudflare.com/durable-objects/platform/pricing/), AI, image processing and [Firebase quotas](https://firebase.google.com/pricing). Collection, media and reader traffic consume resources. Decide on a budget and alert thresholds before enabling scheduled work. MIT covers News on Air code. Check rights to display, process, redistribute or download third-party media separately.
 
 ## 1. Check out and configure
 

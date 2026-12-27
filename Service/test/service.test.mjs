@@ -442,7 +442,7 @@ test('share page escapes user input, displays editorial evidence and respects ta
   const story=await writer('POST','/stories',{...article,body:'Market at 12. <script>alert(1)</script>',country:'GB'});
   const {readPage}=await import('../reading.mjs');
   const before=readPage(store.db,story.id);
-  assert.ok(before.includes('<strong>onAir</strong>'));
+  assert.ok(before.includes('<strong>News on Air</strong>'));
   assert.ok(before.includes('&lt;script&gt;') && !before.includes('<script>'));
   assert.ok(!before.includes(applicant.contact));
   assert.equal(story.oversight.country,'GB');

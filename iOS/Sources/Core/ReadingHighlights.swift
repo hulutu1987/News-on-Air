@@ -64,8 +64,8 @@ struct ReadingHighlight: Codable, Identifiable, Equatable {
         if translation != nil { lines.append(languageLabel) }
         if let source, NewsAPI.link(source.absoluteString) != nil { lines.append(source.absoluteString) }
         if let permalink, let link = NewsLink(permalink), let url = link.publicURL ?? link.localURL {
-            lines.append("onAir · " + url.absoluteString)
-        } else { lines.append("onAir") }
+            lines.append(AppBrand.name + " · " + url.absoluteString)
+        } else { lines.append(AppBrand.name) }
         return lines.joined(separator: "\n")
     }
 }

@@ -1,4 +1,4 @@
-# onAir services
+# News on Air services
 
 Start with the [self-hosting guide](SELF_HOSTING.md) for a deployment that works with the mobile clients. The local Node service below is for development. It keeps a separate database. Cloud publishing and the live account service run independently.
 

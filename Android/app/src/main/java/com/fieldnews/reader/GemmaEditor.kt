@@ -41,7 +41,7 @@ internal fun GemmaEditor(
                         Text("Preparing a suggestion…")
                     }
                     proposal == null -> {
-                        Text("Send this headline, story text and format to Cloudflare through onAir so Google Gemma 4 can suggest edits? Photos, video and profile details are excluded.")
+                        Text("Send this headline, story text and format to Cloudflare through $AppName so Google Gemma 4 can suggest edits? Photos, video and profile details are excluded.")
                         Text("Remove sensitive information from the text first. You’ll review the result before applying it.")
                         Text("${request.text.gemmaBytes()} / 9,600 UTF-8 bytes", color = Muted)
                     }

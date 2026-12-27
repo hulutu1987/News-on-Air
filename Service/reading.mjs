@@ -18,7 +18,7 @@ export function readPage(db,id) {
     `<figure><img alt="" src="${escape(pic.url)}"><figcaption>${escape(pic.caption)}</figcaption></figure>`).join('');
   const original=/^https?:\/\//i.test(url) ? `<a rel="noreferrer" href="${escape(url)}">View original</a>` : '';
   return `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>${escape(title)} · onAir</title><meta property="og:title" content="${row.verdict?'Correction · ':''}${escape(title)}">
+  <title>${escape(title)} · News on Air</title><meta property="og:title" content="${row.verdict?'Correction · ':''}${escape(title)}">
   <meta property="og:description" content="${escape(row.note || summary)}"><style>body{color:#15181d;max-width:42rem;margin:3rem auto;padding:0 1.3rem;font:18px/1.6 system-ui;overflow-wrap:anywhere}strong{color:#d93028}h1{line-height:1.14}small,figcaption{color:#626874}p{white-space:pre-wrap}img{width:100%}figure{margin:1rem 0}aside{padding:1em;background:#f9f1ee}</style>
-  <main><strong>onAir</strong><h1 dir="auto">${escape(title)}</h1><small>${escape(row.publicName || source)} · ${escape(row.publishedAt)} ${row.verdict?'':'· Reader submission, facts unverified'}</small>${annotation}<p dir="auto">${escape(own?body:summary)}</p>${original}${photos}</main></html>`;
+  <main><strong>News on Air</strong><h1 dir="auto">${escape(title)}</h1><small>${escape(row.publicName || source)} · ${escape(row.publishedAt)} ${row.verdict?'':'· Reader submission, facts unverified'}</small>${annotation}<p dir="auto">${escape(own?body:summary)}</p>${original}${photos}</main></html>`;
 }

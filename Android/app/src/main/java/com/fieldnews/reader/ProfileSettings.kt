@@ -48,7 +48,7 @@ private fun CloudSwitch(vm: NewsVM) {
         "Read-only mode pauses community features. Edits are saved locally. Reconnect to the cloud community to sync this account.") {
         AccountSwitch(if(vm.hosted) "Read-only edition" else "Cloud edition", vm.cloudOnly, "service.cloud", change = vm::useCloud)
         if (!vm.cloudOnly && vm.base == vm.defaultBase)
-            AccountNote("If the community service is unavailable, onAir will load the read-only edition automatically.", Modifier.padding(bottom = 8.dp))
+            AccountNote("If the community service is unavailable, $AppName will load the read-only edition automatically.", Modifier.padding(bottom = 8.dp))
     }
 }
 
@@ -97,7 +97,7 @@ internal fun ProfileSettings(vm: NewsVM, notifications: () -> Unit) {
             AccountSwitch("Personalize news", vm.pref("personalizedNews"), "settings.personalizedNews") {
                 vm.setPref("personalizedNews", it)
             }
-            AccountNote("onAir uses saves, ratings, comments, reposts, reports and Not interested to rank Interests and select important alerts. With this off, swiping left still hides stories in Interests and Search. Breaking alerts, topics and quiet hours stay the same.",
+            AccountNote("$AppName uses saves, ratings, comments, reposts, reports and Not interested to rank Interests and select important alerts. With this off, swiping left still hides stories in Interests and Search. Breaking alerts, topics and quiet hours stay the same.",
                 Modifier.padding(bottom = 8.dp))
         }
     }

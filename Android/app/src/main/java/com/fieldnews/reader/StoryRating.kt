@@ -85,7 +85,7 @@ internal fun RatingPanel(vm: NewsVM, story: JSONObject, target: RatingTarget) {
         Text(rating.label, color = Ink, fontSize = 15.sp, fontWeight = FontWeight.Medium)
         when {
             own -> SmallNote("Readers can rate your work. Your own stories are excluded.")
-            !canRate -> SmallNote(if (story.eligible()) "Connect to onAir to rate this story." else "Ratings are unavailable for this story.")
+            !canRate -> SmallNote(if (story.eligible()) "Connect to $AppName to rate this story." else "Ratings are unavailable for this story.")
             else -> {
                 SmallNote("How useful was this report? Choose a score from 1 to 10.")
                 Column(Modifier.fillMaxWidth().selectableGroup(), verticalArrangement = Arrangement.spacedBy(8.dp)) {

@@ -22,6 +22,10 @@ test('Public cards are complete before scripts, retain publication and keep a cl
   assert.equal(res.headers.get('set-cookie'),null)
   const nonce=doc.match(/<script nonce="([^"]+)"/)[1]
   assert.ok(res.headers.get('Content-Security-Policy').includes("script-src 'nonce-"+nonce+"'"))
+  for(const name of ['og:site_name','al:ios:app_name','al:android:app_name']){
+    assert.ok(head.includes(`property="${name}" content="News on Air"`),name)
+  }
+  assert.ok(doc.includes('Open in News on Air'))
   assert.ok(doc.includes('onair://story/'+id))
   assert.ok(doc.includes('intent://story/'+id+'#Intent;scheme=onair;package='+packageID+';'))
   assert.ok(doc.includes(encodeURIComponent(origin+'/read/'+id+'?install=1')))
@@ -30,7 +34,7 @@ test('Public cards are complete before scripts, retain publication and keep a cl
 test('Web-only fallback, wire and QR landing have localized controls and a real no-photo image',async()=>{
   const res=await send('/read/'+id+'?install=1',{headers:{'accept-language':'zh-CN,zh;q=0.8'},getStory:async()=>({...post,kind:'wire',imageCredit:null})})
   const s=await res.text()
-  for(const t of ['<html lang="zh-Hans"','在 onAir 中打开','下载 onAir','24 小时快讯',origin+'/eagle.jpg',url])assert.ok(s.includes(t))
+  for(const t of ['<html lang="zh-Hans"','在 News on Air 中打开','下载 News on Air','24 小时快讯',origin+'/eagle.jpg',url])assert.ok(s.includes(t))
   assert.doesNotMatch(s,/<figure>|class="help" hidden/)
   assert.equal((await send('/eagle.jpg')).headers.get('content-type'),'image/jpeg')
 })

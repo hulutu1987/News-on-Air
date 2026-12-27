@@ -93,9 +93,9 @@ internal fun ArticleShare(vm: NewsVM, story: JSONObject, report: DownloadReport?
                 val send = if (image == null) linkIntent(link, title) else {
                     val uri = withContext(Dispatchers.IO) {
                         val directory = File(context.cacheDir, "share").apply { mkdirs() }
-                        directory.listFiles()?.filter { it.isFile && (it.name.startsWith("newsman-") || it.name.startsWith("onAir-")) &&
+                        directory.listFiles()?.filter { it.isFile && (it.name.startsWith("newsman-") || it.name.startsWith("onAir-") || it.name.startsWith("$AppShortName-")) &&
                             it.lastModified() < System.currentTimeMillis() - 86_400_000 }?.forEach { it.delete() }
-                        val file = File(directory, "onAir-${UUID.randomUUID()}.png")
+                        val file = File(directory, "$AppShortName-${UUID.randomUUID()}.png")
                         file.outputStream().buffered().use { check(image.compress(Bitmap.CompressFormat.PNG, 100, it)) }
                         FileProvider.getUriForFile(context, context.packageName + ".files", file)
                     }
@@ -129,7 +129,7 @@ internal fun ArticleShare(vm: NewsVM, story: JSONObject, report: DownloadReport?
             }
             Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(Paper).padding(14.dp),
                 horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
-                Image(painterResource(R.drawable.mark), "onAir",
+                Image(painterResource(R.drawable.mark), AppName,
                     Modifier.size(54.dp).clip(RoundedCornerShape(14.dp)))
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     Text(title, color = Ink, fontSize = 16.sp, fontWeight = FontWeight.Bold,
@@ -143,7 +143,7 @@ internal fun ArticleShare(vm: NewsVM, story: JSONObject, report: DownloadReport?
             if (link.isNotBlank()) {
                 Text(when {
                     publicCard -> "Anyone with the link can read this story. Card previews depend on the receiving app."
-                    link.startsWith("onair:") -> "This link only opens in onAir connected to the same service."
+                    link.startsWith("onair:") -> "This link only opens in $AppName connected to the same service."
                     else -> "Share the original source link."
                 }, fontSize = 13.sp, lineHeight = 18.sp, color = Muted)
                 ShareShortcuts(link, title, !saving, ::copyLink) { share() }
@@ -264,7 +264,7 @@ internal class ShareDesign(context: Context, private val story: JSONObject, priv
         fill.color = red
         canvas.drawRect(54f, 170f, 1026f, 177f, fill)
         crop(mark, RectF(54f, 54f, 123f, 123f), 18f)
-        canvas.drawText("onAir", 141f, 110f, brush(63f, color, true).apply { letterSpacing = -.04f })
+        canvas.drawText(AppName, 141f, 110f, brush(63f, color, true).apply { letterSpacing = -.04f })
         val category = (topics[story.str("topic")] ?: story.str("topic")).uppercase()
         canvas.drawText(category, 1026f, 100f, brush(33f, color, true).apply { textAlign = Paint.Align.RIGHT; letterSpacing = .08f })
         val headline = story.str("title")

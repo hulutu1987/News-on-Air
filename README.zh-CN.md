@@ -1,14 +1,14 @@
 <p align="center">
-  <a href="iOS/Resources/Assets.xcassets/AppIcon.appiconset/icon.png"><img src="docs/logo.png" width="96" height="96" alt="onAir 老鹰图标"></a>
+  <a href="iOS/Resources/Assets.xcassets/AppIcon.appiconset/icon.png"><img src="docs/logo.png" width="96" height="96" alt="News on Air 老鹰图标"></a>
 </p>
-<h1 align="center">onAir 全球新闻聚合</h1>
+<h1 align="center">News on Air（NoA）</h1>
 <p align="center">浏览全球十大头条，按兴趣追踪快讯。支持 iPhone 和安卓，可自行部署。</p>
-<p align="center"><strong><a href="https://github.com/hulutu1987/onAir/releases/download/v1.2.0/onAir-1.2.0.apk">下载 onAir 安卓安装包 · APK</a></strong> &nbsp; Android 10+ · 71.1 MiB · <a href="https://github.com/hulutu1987/onAir/releases/download/v1.2.0/onAir-1.2.0.apk.sha256">SHA-256</a><br>安装后联网即可阅读，无需配置服务器。</p>
-<p align="center"><a href="README.md">English</a> · <a href="https://github.com/hulutu1987/onAir/releases/tag/v1.2.0">1.2.0 发布说明</a> · <a href="docs/screenshots/README.md">图文使用指南</a> · <a href="https://github.com/hulutu1987/onAir/archive/refs/heads/main.zip">下载源码</a> · <a href="Service/SELF_HOSTING.md">自部署</a> · <a href="docs/recommendations.md#中文说明">X 算法融入</a></p>
+<p align="center"><strong><a href="https://github.com/hulutu1987/onAir/releases/download/v1.2.1/News-on-Air-1.2.1.apk">下载 News on Air 安卓安装包 · APK</a></strong> &nbsp; Android 10+ · 71.1 MiB · <a href="https://github.com/hulutu1987/onAir/releases/download/v1.2.1/News-on-Air-1.2.1.apk.sha256">SHA-256</a><br>安装后联网即可阅读，无需配置服务器。</p>
+<p align="center"><a href="README.md">English</a> · <a href="https://github.com/hulutu1987/onAir/releases/tag/v1.2.1">1.2.1 发布说明</a> · <a href="docs/screenshots/README.md">图文使用指南</a> · <a href="https://github.com/hulutu1987/onAir/archive/refs/heads/main.zip">下载源码</a> · <a href="Service/SELF_HOSTING.md">自部署</a> · <a href="docs/recommendations.md#中文说明">X 算法融入</a></p>
 
 ## 功能截图
 
-以下为 Pixel 9a 和 iPhone 真机画面，点击截图可查看大图。
+News on Air 原名 onAir。已安装 GitHub 1.2.0 版的用户可直接覆盖升级，保留原有数据。以下为 Pixel 9a 和 iPhone 真机画面，部分旧版截图仍显示原名。点击截图可查看大图。
 
 **1.2.0 真机实测**　[切换快讯译文与原文](docs/screenshots/README.md#pixel-12) · [选取和高亮正文](docs/screenshots/highlight.png) · [核对媒体署名](docs/screenshots/article-credit.png) · [查看 Gemma 校对建议](docs/screenshots/proofreading.png)
 
@@ -71,11 +71,11 @@
   </tr>
 </table>
 
-**融入 [X 开源推荐算法](https://github.com/xai-org/x-algorithm)。** onAir 根据收藏、评分、转发、评论和举报调整兴趣页与重点快讯。可以在设置中关闭个性化。[查看权重和隐私说明](docs/recommendations.md#中文说明)。
+**融入 [X 开源推荐算法](https://github.com/xai-org/x-algorithm)。** News on Air 根据收藏、评分、转发、评论和举报调整兴趣页与重点快讯。可以在设置中关闭个性化。[查看权重和隐私说明](docs/recommendations.md#中文说明)。
 
 ## 主要功能
 
-onAir 包含原生 iOS 和 Android 客户端、新闻采集与排名、账号与社区服务、新闻分享网站。可以下载后自行修改和部署。默认界面为英文，支持在设备能力允许时切换翻译与原文。
+News on Air 包含原生 iOS 和 Android 客户端、新闻采集与排名、账号与社区服务、新闻分享网站。可以下载后自行修改和部署。默认界面为英文，支持在设备能力允许时切换翻译与原文。
 
 - 首页展示十条头条。点开后可阅读完整正文、查看图片和视频，翻译后点 **Show original** 可切回原文。原站无法读取时，应用会尝试同一事件的其他媒体报道，分别标明头条来源和实际正文来源。若仍无法取得完整报道，保留摘要和原站入口。
 - 长按正文可跨段选取，支持复制、高亮、记笔记和分享摘录。点顶部荧光笔图标可查看和管理标注。分享会附上实际正文来源，私人笔记不会随摘录发送。标注按账号保存在当前设备。
@@ -109,7 +109,7 @@ node Tools/smoke.mjs
 | Mac | 安装 Xcode 和 Node.js 后运行 `./启动onAir.command` |
 | 跨设备公网服务 | 按[完整部署步骤](Service/SELF_HOSTING.md) 配置自己的 Cloudflare 和 Firebase，包含采集、排名、社区 API 及网页四个服务 |
 
-从源码自行编译时，默认的示例域名不会连接运营服务。直接下载的 Android APK 已连接 onAir 云服务，可跳过本节。复制下方命令，把四个参数换成你自己的 Workers 子域名前缀、Firebase 项目 ID、应用标识和公开客服邮箱。首次保留 `--dry-run` 检查参数，确认后删除该选项再运行一次，自动改写两端和服务的对应配置。请在全新副本中执行。
+从源码自行编译时，默认的示例域名不会连接运营服务。直接下载的 Android APK 已连接 News on Air 云服务，可跳过本节。复制下方命令，把四个参数换成你自己的 Workers 子域名前缀、Firebase 项目 ID、应用标识和公开客服邮箱。首次保留 `--dry-run` 检查参数，确认后删除该选项再运行一次，自动改写两端和服务的对应配置。请在全新副本中执行。
 
 ```sh
 node Tools/configure.mjs --tenant my-tenant --project my-project-id \
@@ -122,4 +122,4 @@ node Tools/configure.mjs --tenant my-tenant --project my-project-id \
 
 ## 版权
 
-Copyright (c) 2026 hulutu1987。onAir 原创软件使用 [MIT 许可证](LICENSE)。允许免费使用、修改、部署、分发和商用。分发副本或软件的实质部分时，请保留版权声明及许可声明。第三方依赖、外部新闻、照片、视频和用户作品按[各自的权利和许可](THIRD_PARTY.md)处理。
+Copyright (c) 2026 hulutu1987。News on Air 原创软件使用 [MIT 许可证](LICENSE)。允许免费使用、修改、部署、分发和商用。分发副本或软件的实质部分时，请保留版权声明及许可声明。第三方依赖、外部新闻、照片、视频和用户作品按[各自的权利和许可](THIRD_PARTY.md)处理。

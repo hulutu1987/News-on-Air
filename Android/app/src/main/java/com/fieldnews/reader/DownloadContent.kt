@@ -67,7 +67,7 @@ internal fun JSONObject.downloadReport(
         summaryOnly = !creator && ready == null, loading = page == ArticleRead.Loading)
 }
 
-// A page is a single JPEG including the publisher and onAir imprint. Stream
+// A page is a single JPEG including the publisher and News on Air imprint. Stream
 // completed pages so a feature-length article only needs one raster in RAM.
 internal class RasterPDF(private val output: OutputStream) {
     private var position = 0L

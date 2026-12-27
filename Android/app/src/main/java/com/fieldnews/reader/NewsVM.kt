@@ -81,7 +81,7 @@ class NewsVM(private val app:Application):AndroidViewModel(app) {
     internal val contributionAllowed get() = consent.allowed(me.str("id"))
     internal fun allowContribution(): Boolean {
         if (contributionAllowed) return true
-        if (me.str("id").isBlank()) message("Connect to onAir to review your choices.")
+        if (me.str("id").isBlank()) message("Connect to $AppName to review your choices.")
         else consent.ask(me.str("id"))
         return false
     }

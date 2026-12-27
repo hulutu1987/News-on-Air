@@ -186,7 +186,7 @@ internal fun VideoEditor(vm: NewsVM, clip: DraftVideo?, uploading: Boolean, uplo
             clip.remote != null -> "Uploaded privately. A moderator reviews every video before publication."
             !vm.verified -> "Saved on this device. Verify your profile to upload and sync this draft."
             !vm.contributionAllowed -> "Saved on this device. Review your permissions to upload and sync the clip."
-            !vm.online || !vm.community -> "Saved on this device. Reconnect to your onAir account to sync the video."
+            !vm.online || !vm.community -> "Saved on this device. Reconnect to your $AppName account to sync the video."
             uploadFailed -> "Upload failed. This draft and its video are saved on this device."
             else -> "Uploading privately for draft sync…"
         })

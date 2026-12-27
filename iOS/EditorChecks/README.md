@@ -1,4 +1,4 @@
-# onAir editor
+# News on Air (NoA) editor
 
 Choose a topic and a format, fill in the headline and story, then tap **Preview**. You can draft before verification. Before publishing, verify your real name, photo and contact details, check the facts, and confirm you have permission to use the text and photos.
 

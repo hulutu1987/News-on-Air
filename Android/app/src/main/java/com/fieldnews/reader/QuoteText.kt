@@ -103,7 +103,7 @@ private class QuoteView(context: Context) : TextView(context) {
                 mode.finish()
                 when (tool) {
                     Tool.Copy -> context.getSystemService(ClipboardManager::class.java)
-                        .setPrimaryClip(ClipData.newPlainText("onAir", quote.quote))
+                        .setPrimaryClip(ClipData.newPlainText(AppName, quote.quote))
                     Tool.Highlight -> marks.select(quote, note = false)
                     Tool.Note -> marks.select(quote, note = true)
                     Tool.Share -> marks.share(quote)

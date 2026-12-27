@@ -1,12 +1,12 @@
-<p align="center"><a href="../../iOS/Resources/Assets.xcassets/AppIcon.appiconset/icon.png"><img src="../logo.png" width="96" height="96" alt="onAir"></a></p>
+<p align="center"><a href="../../iOS/Resources/Assets.xcassets/AppIcon.appiconset/icon.png"><img src="../logo.png" width="96" height="96" alt="News on Air"></a></p>
 
-# onAir · App tour / 使用图解
+# News on Air (NoA) · App tour / 使用图解
 
-[English](../../README.md) · [简体中文](../../README.zh-CN.md) · [Logo and screenshots / 图标与截图下载](https://github.com/hulutu1987/onAir/releases/download/v1.2.0/onAir-Logo-and-Screenshots.zip)
+[English](../../README.md) · [简体中文](../../README.zh-CN.md) · [Logo and screenshots / 图标与截图下载](https://github.com/hulutu1987/onAir/releases/download/v1.2.1/News-on-Air-Logo-and-Screenshots.zip)
 
-These are real screens from iPhone and Pixel 9a. Articles and available controls can vary by edition, build and language. Select a screenshot to view the original capture.
+The **Top 10** screen shows News on Air 1.2.1 on a Pixel 9a. Other captures show earlier Android and iPhone builds under the original name, onAir. Articles and available controls can vary by edition, build and language. Select a screenshot to view the original capture.
 
-以下截图来自 iPhone 和 Pixel 9a 真机。报道内容和部分控件会因版本、出刊时间和语言而异。点击可查看原图。
+**十大头条**来自 Pixel 9a 上的 News on Air 1.2.1。其他截图来自较早的安卓和 iPhone 版本，部分画面仍保留旧名 onAir。报道内容和部分控件会因版本、出刊时间和语言而异。点击可查看原图。
 
 <a id="pixel-12"></a>
 ## onAir 1.2.0 · Pixel 9a
@@ -64,6 +64,10 @@ This is the review dialog for a test draft. Compare the suggestion with the orig
 ---
 
 ## 1. Top 10 · 十大头条
+
+**News on Air 1.2.1** · The header uses **NoA** when space is limited.
+
+空间不足时，页首使用简称 **NoA**。
 
 Open **Home** and select a headline to read the report and see the credited publisher.
 
@@ -153,4 +157,4 @@ Open **Write** to choose a report length, set the topic and write a headline and
 
 *Pixel 9a*
 
-[Back to onAir / 返回项目主页](../../README.md)
+[Back to News on Air / 返回项目主页](../../README.md)

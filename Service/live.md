@@ -1,4 +1,4 @@
-# onAir edition distribution
+# News on Air edition distribution
 
 See [Self-hosting](SELF_HOSTING.md) for the public stack. The collector publishes editorial data in one atomic Firebase update under a privately configured path. Mobile apps use the public account Worker. The reader Worker verifies publication data before importing a new edition.
 

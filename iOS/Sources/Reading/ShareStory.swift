@@ -135,7 +135,12 @@ struct ShareStory: View {
             HStack(spacing: 7) {
                 Image("mark").resizable().frame(width: 24, height: 24)
                     .clipShape(RoundedRectangle(cornerRadius: 6, style: .continuous))
-                Text("onAir").font(.headline.weight(.black)).tracking(-0.5)
+                ViewThatFits(in: .horizontal) {
+                    Text(AppBrand.name)
+                    Text(AppBrand.shortName)
+                }
+                .font(.headline.weight(.black)).tracking(-0.5).lineLimit(1)
+                .accessibilityLabel(AppBrand.name)
                 Spacer()
                 Text(topicName(story.topic).uppercased()).font(.caption2.bold()).tracking(1)
                     .foregroundStyle(Color.signal)
@@ -323,7 +328,8 @@ private struct ShareGraphic: View {
     private var signature: some View {
         HStack(spacing: 6) {
             Image("mark").resizable().frame(width: 23, height: 23).clipShape(RoundedRectangle(cornerRadius: 6, style: .continuous))
-            Text("onAir").font(.system(size: 21, weight: .black)).tracking(-1)
+            Text(AppBrand.name).font(.system(size: 21, weight: .black)).tracking(-1)
+                .lineLimit(1).minimumScaleFactor(0.8)
             Spacer()
             Text(topicName(story.topic).uppercased()).font(.system(size: 11, weight: .bold)).tracking(1)
         }

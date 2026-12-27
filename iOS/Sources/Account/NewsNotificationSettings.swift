@@ -122,7 +122,7 @@ struct NewsNotificationSettings: View {
                 if alerts.remote {
                     Text("Allow Lock Screen alerts in Settings. Focus and notification summaries can delay delivery.")
                 } else {
-                    Text("This build shows news alerts only while onAir is open. Automatic Lock Screen delivery is unavailable.")
+                    Text("This build shows news alerts only while \(AppBrand.name) is open. Automatic Lock Screen delivery is unavailable.")
                 }
                 if alerts.allowed && !alerts.denied {
                     Text(alerts.remote ? "The test bypasses quiet hours." : "The local test runs after 8 seconds, even during quiet hours.")

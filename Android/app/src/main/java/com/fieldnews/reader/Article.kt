@@ -60,7 +60,7 @@ internal fun SharedStory(vm: NewsVM, id: String, back: () -> Unit, live: (String
         !vm.publicEdition -> {
             Column(Modifier.padding(22.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 TextButton(onClick = back) { Text("Back") }
-                Text("This story is on the public edition of onAir.", color = Ink)
+                Text("This story is on the public edition of $AppName.", color = Ink)
                 StoryLinks.web(id)?.let { url ->
                     Button(onClick = { openWeb(context, vm, url) }) { Text("Read in browser") }
                 }

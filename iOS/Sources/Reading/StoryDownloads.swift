@@ -64,11 +64,11 @@ struct StoryDownloads: View {
                 }
             }.font(.subheadline.weight(.semibold)).buttonStyle(.bordered).controlSize(.large)
                 .disabled(working)
-            Text(message ?? "On-device copy with onAir and source credits. The PDF uses the original language.")
+            Text(message ?? "On-device copy with \(AppBrand.name) and source credits. The PDF uses the original language.")
                 .font(.footnote).foregroundStyle(.secondary)
         }
         .fileExporter(isPresented: $exporting, document: document, contentType: type,
-                      defaultFilename: type == .pdf ? "onAir report" : "onAir photo \(pictureIndex + 1)") { result in
+                      defaultFilename: type == .pdf ? "\(AppBrand.name) report" : "\(AppBrand.name) photo \(pictureIndex + 1)") { result in
             switch result {
             case .success: message = "Saved to Files."
             case .failure: message = "Couldn’t save to Files. Try again."
@@ -151,7 +151,7 @@ struct StoryDownloads: View {
                 if !toPhotos { export(bytes, as: .jpeg); return }
                 let status = await PHPhotoLibrary.requestAuthorization(for: .addOnly)
                 guard status == .authorized || status == .limited else {
-                    message = "Allow onAir to add photos in Settings, or save this image to Files."
+                    message = "Allow \(AppBrand.name) to add photos in Settings, or save this image to Files."
                     return
                 }
                 try await PHPhotoLibrary.shared().performChanges {

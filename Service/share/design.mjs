@@ -10,6 +10,8 @@ nav,.brand,.row,.button,.meta,.kicker,.links{display:flex;align-items:center}
 nav,.row{justify-content:space-between;gap:12px}
 nav{min-height:76px}
 .brand{font-size:28px;font-weight:850;letter-spacing:-1.4px;line-height:1;gap:10px}
+header .brand{white-space:nowrap}header .short-name{display:none}
+@media(max-width:435px){header .brand .full-name{display:none}header .brand .short-name{display:inline}}
 .brand img,.row img,.large{border-radius:23%}
 .button,button{font:inherit;font-size:14px;font-weight:700;display:inline-flex;justify-content:center;align-items:center;gap:8px;color:var(--inverse);background:var(--ink);border:0;border-radius:999px;padding:11px 18px;min-height:44px;white-space:nowrap;cursor:pointer}
 .button svg,.links svg{width:17px;height:17px;flex:none}

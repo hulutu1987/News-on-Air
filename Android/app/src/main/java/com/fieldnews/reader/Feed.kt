@@ -16,6 +16,9 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.*
 import org.json.JSONObject
@@ -50,6 +53,23 @@ import androidx.compose.ui.text.style.TextAlign
     }
 }
 
+@Composable
+private fun Masthead(modifier: Modifier) {
+    val measurer = rememberTextMeasurer()
+    val style = LocalTextStyle.current.copy(fontWeight = FontWeight.Black, letterSpacing = (-1.2).sp)
+    BoxWithConstraints(modifier) {
+        // Account for date width, split-screen mode and the reader's preferred font scale.
+        fun fits(name: String, size: Int) = measurer.measure(
+            name, style.copy(fontSize = size.sp), maxLines = 1, softWrap = false
+        ).size.width <= constraints.maxWidth
+        val fullSize = listOf(30, 27, 24, 21).firstOrNull { fits(AppName, it) }
+        val title = if (fullSize != null) AppName else AppShortName
+        val size = fullSize ?: if (fits(AppShortName, 26)) 26 else 20
+        Text(title, Modifier.clearAndSetSemantics { contentDescription = AppName },
+            color = Ink, fontSize = size.sp, style = style, maxLines = 1, softWrap = false)
+    }
+}
+
 @Composable fun SearchButton(go:(String)->Unit) {
     IconButton({go("search")},Modifier.size(43.dp).background(Paper,CircleShape).testTag("search")) {
         Icon(Icons.Outlined.Search,"Search stories",Modifier.size(26.dp),tint=Ink)
@@ -76,7 +96,7 @@ import androidx.compose.ui.text.style.TextAlign
             item("head"){
                 Row(Modifier.fillMaxWidth().padding(vertical=13.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(9.dp)) {
                     Image(painterResource(R.drawable.mark),null,Modifier.size(36.dp).clip(RoundedCornerShape(10.dp)))
-                    Text("onAir",Modifier.weight(1f),fontWeight=FontWeight.Black,color=Ink,fontSize=30.sp,letterSpacing=(-1.4).sp,maxLines=1)
+                    Masthead(Modifier.weight(1f))
                     Text(vm.clock.formatLocal("EEE, MMM d"),fontWeight=FontWeight.Medium,color=Muted,fontSize=12.sp,maxLines=1)
                     SearchButton(go)
                 }

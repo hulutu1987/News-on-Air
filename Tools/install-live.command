@@ -7,7 +7,7 @@ cd "${0:A:h:h}"
 label=org.onair.selfhost.aggregate
 base="$HOME/Library/Application Support/newsman/aggregator"
 if [[ -e "$base/cloud-only.json" ]]; then
-  echo "onAir 已切换到云端采集。保留当前配置，跳过安装 Mac 定时任务。"
+  echo "News on Air 已切换到云端采集。保留当前配置，跳过安装 Mac 定时任务。"
   exit 0
 fi
 agent="$HOME/Library/LaunchAgents/$label.plist"

@@ -25,9 +25,11 @@ enum StoryRenderer {
         guard size.width >= 64, size.height >= 64 else { throw URLError(.cannotDecodeContentData) }
         let font = UIFont.systemFont(ofSize: min(size.width / 30, size.height / 10), weight: .bold)
         let attributes: [NSAttributedString.Key: Any] = [.font: font, .foregroundColor: UIColor.white]
-        let text = ("onAir   /   " + credit) as NSString
         let padding = font.pointSize * 0.7
         let width = size.width - 2 * padding
+        let fullCredit = (AppBrand.name + "   /   " + credit) as NSString
+        let text = fullCredit.size(withAttributes: attributes).width <= width
+            ? fullCredit : (AppBrand.shortName + "   /   " + credit) as NSString
         let textHeight = ceil(text.boundingRect(with: CGSize(width: width, height: .greatestFiniteMagnitude),
                                                  options: [.usesLineFragmentOrigin, .usesFontLeading],
                                                  attributes: attributes, context: nil).height)
@@ -91,10 +93,10 @@ enum StoryRenderer {
                         UIRectFill(page)
                         accent.setFill()
                         UIRectFill(CGRect(x: 40, y: 52, width: printable.width, height: 2))
-                        ("onAir" as NSString).draw(at: CGPoint(x: 40, y: 19), withAttributes: [
+                        (AppBrand.name as NSString).draw(at: CGPoint(x: 40, y: 19), withAttributes: [
                             .font: UIFont.systemFont(ofSize: 21, weight: .black), .foregroundColor: ink,
                         ])
-                        let stamp = ("onAir  /  " + report.byline) as NSString
+                        let stamp = (AppBrand.name + "  /  " + report.byline) as NSString
                         let font = UIFont.systemFont(ofSize: min(12, 12 * 460 / max(1, stamp.size(withAttributes: [
                             .font: UIFont.systemFont(ofSize: 12, weight: .bold)
                         ]).width)), weight: .bold)

@@ -1,4 +1,4 @@
-# How onAir personalizes news
+# How News on Air personalizes news
 
 [中文说明](#中文说明) · [Scoring code](../Service/community/recommendations.mjs) · [Tests](../Service/test/recommendations.test.mjs)
 
@@ -12,9 +12,9 @@ The collector gives corroborated candidates early [article checks](../Service/ed
 
 ## What came from X
 
-onAir adapts four parts of the [open-source X ranking code](https://github.com/xai-org/x-algorithm/blob/303c941ad2758d42e51c1224782d25782e9dcdb6/xai-value-model/scoring.rs) in [x-value.mjs](../Service/community/x-value.mjs). The additive score combines action signals. The negative offset maps negative totals into a small positive range. The pool count and diversity multiplier discount repeated publishers in pre-penalty score order. The [upstream license](../licenses/x-algorithm-LICENSE.txt) and [change notice](../THIRD_PARTY.md) accompany the port.
+News on Air adapts four parts of the [open-source X ranking code](https://github.com/xai-org/x-algorithm/blob/303c941ad2758d42e51c1224782d25782e9dcdb6/xai-value-model/scoring.rs) in [x-value.mjs](../Service/community/x-value.mjs). The additive score combines action signals. The negative offset maps negative totals into a small positive range. The pool count and diversity multiplier discount repeated publishers in pre-penalty score order. The [upstream license](../licenses/x-algorithm-LICENSE.txt) and [change notice](../THIRD_PARTY.md) accompany the port.
 
-The onAir account service builds its own bounded estimates from recent interactions with reviewed media. It runs without Phoenix, X production weights or requests to X. Reading history, dwell time, private drafts, comment content and report explanations are excluded. X and xAI receive no reader activity through this integration.
+The News on Air account service builds its own bounded estimates from recent interactions with reviewed media. It runs without Phoenix, X production weights or requests to X. Reading history, dwell time, private drafts, comment content and report explanations are excluded. X and xAI receive no reader activity through this integration.
 
 ## Weights for onair-x-v2
 
@@ -60,7 +60,7 @@ node Service/build-store.mjs
 
 全球榜按事件合并各地搜索及社交平台关注度。同一市场只取最强信号，同一平台重复转发不会反复加分。跨地区关注、新近独立报道和地区分布共同影响排名。换榜前优先检查热点候选的正文和媒体图片，仍须通过来源、正文、图片署名、安全和去重检查。没有合格图文的热点可能无法进入首页。
 
-onAir 移植了 X 开源算法的加权评分、负分处理和重复来源降权逻辑，使用自己的新闻信号和权重。账号服务直接计算推荐，无需接入 X 账号或 Phoenix 模型。推荐过程不会把个人行为发送给 X 或 xAI，也不读取评论正文、语音内容、私密草稿或浏览停留时长。
+News on Air 移植了 X 开源算法的加权评分、负分处理和重复来源降权逻辑，使用自己的新闻信号和权重。账号服务直接计算推荐，无需接入 X 账号或 Phoenix 模型。推荐过程不会把个人行为发送给 X 或 xAI，也不读取评论正文、语音内容、私密草稿或浏览停留时长。
 
 - 收藏、7–10 分好评、转发和评论的系数分别为 +1.60、+1.45、+1.20、+0.35。不感兴趣为 −1.10，按类别 55%、媒体 45% 计算。1–4 分低评为 −1.90，举报为 −2.70。5–6 分保持中性。同篇反复评论只计一次。
 - 每种行为最多读取最近 48 条记录，最长回看 30 天，每七天影响减半。收藏按报道日期计算。大部分行为更影响同类新闻，举报更多影响相同来源。

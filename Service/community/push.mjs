@@ -72,7 +72,7 @@ function bulletin(item) {
 
 function delivery(row, item, expiry) {
   const {id, platform, environment, token} = row
-  const notificationTitle = item.priority === 'test' ? 'onAir · Test notification' :
+  const notificationTitle = item.priority === 'test' ? 'News on Air · Test notification' :
     (item.priority === 'breaking' ? '⚡ Breaking news · ' : 'Important news · ') + item.source
   return {device:{id, platform, environment, token},
     message:{kind:'wire', ...bulletin(item), account:row.owner, libraryRevision:String(row.revision ?? 0),
@@ -150,7 +150,7 @@ export class PushQueue {
       WHERE d.owner=? AND d.installation=?`).get(user, installationID(installation))
     check(row, 'Enable news notifications on this device first.', 404)
     return delivery(row, {id:'feed-' + randomUUID().replaceAll('-', '').slice(0,24), priority:'test',
-      title:'Notifications are working. Tap to open 24h Live.', topic:'国际', source:'onAir',
+      title:'Notifications are working. Tap to open 24h Live.', topic:'国际', source:'News on Air',
       publishedAt:new Date(now).toISOString()}, now + minute)
   }
   enqueue(wire, now = Date.now()) {

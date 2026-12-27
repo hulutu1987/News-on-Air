@@ -28,7 +28,7 @@ export function install(ctx){
   }
   const note=stores.length?'':env.STORE==='1'?
     (zh?'目前没有可用的商店下载链接。':'No public store links are available yet.'):
-    (zh?'onAir 正在内测，暂未开放公开下载。':'onAir is in private testing. Public downloads are coming later.')
+    (zh?'News on Air 正在内测，暂未开放公开下载。':'News on Air is in private testing. Public downloads are coming later.')
   return {links:`<div class="links">${stores.join('')}</div>`,note}
 }
 export function shell(ctx,{title,description,path,meta='',action='',content,document=false}){
@@ -36,11 +36,12 @@ export function shell(ctx,{title,description,path,meta='',action='',content,docu
   return `<!doctype html>
 <html lang="${zh?'zh-Hans':'en'}" prefix="og: https://ogp.me/ns#">
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>${html(title)} · onAir</title>
+<title>${html(title)}${title.endsWith('News on Air')?'':' · News on Air'}</title>
+<meta name="application-name" content="News on Air">
 <meta name="description" content="${html(description)}">
 <link rel="icon" href="/eagle.jpg" type="image/jpeg"><link rel="apple-touch-icon" href="/eagle.jpg">
 <link rel="canonical" href="${origin}${path}">
-<meta property="og:site_name" content="onAir">
+<meta property="og:site_name" content="News on Air">
 <meta property="og:url" content="${origin}${path}">
 <meta property="og:title" content="${html(title)}">
 <meta property="og:description" content="${html(description)}">
@@ -48,12 +49,12 @@ export function shell(ctx,{title,description,path,meta='',action='',content,docu
 <meta name="twitter:description" content="${html(description)}">
 ${meta}
 <style nonce="${nonce}">${css}</style></head>
-<body><header><nav class="wrap"><a class="brand" href="/"><img src="/eagle.jpg" alt="" width="41" height="41">onAir</a>${action}</nav></header>
+<body><header><nav class="wrap"><a class="brand" href="/" aria-label="News on Air"><img src="/eagle.jpg" alt="" width="41" height="41"><span class="full-name">News on Air</span><span class="short-name">NoA</span></a>${action}</nav></header>
 <main class="wrap">${content}</main>
-<footer class="wrap">${ctx.env.STORE==='1'?`<nav class="footlinks" lang="en" aria-label="About onAir">
-<a href="/download">Get onAir</a><a href="/support">Support</a><a href="/privacy">Privacy policy</a>
+<footer class="wrap">${ctx.env.STORE==='1'?`<nav class="footlinks" lang="en" aria-label="About News on Air">
+<a href="/download">Get News on Air</a><a href="/support">Support</a><a href="/privacy">Privacy policy</a>
 <a href="/terms">Community rules</a><a href="/copyright">Copyright</a><a href="/delete-account">Delete account</a></nav>`:''}
-onAir &nbsp; · &nbsp; ${zh?'全球新闻与即时快讯':'Global news &amp; live updates'}</footer>
+News on Air &nbsp; · &nbsp; ${zh?'全球新闻与即时快讯':'Global news &amp; live updates'}</footer>
 ${document?'':`<script nonce="${nonce}">${behavior}</script>`}</body></html>`
 }
 export function info(ctx,status){
@@ -62,10 +63,10 @@ export function info(ctx,status){
   const [title,description]=status===404?
     (zh?['报道无法查看','分享链接可能已过期，或报道已撤回。']:['Story unavailable','This link may have expired or the story may have been withdrawn.']):
     status===503?(zh?['暂时无法连接','请稍后刷新页面重试。']:['Connection interrupted','Refresh the page in a moment to try again.']):
-    (zh?['下载 onAir','阅读全球十大热点，跟进 24 小时快讯，分享身边的新闻。']:['Get onAir','Read the global top ten, follow the live wire and report on your world.'])
+    (zh?['下载 News on Air','阅读全球十大热点，跟进 24 小时快讯，分享身边的新闻。']:['Get News on Air','Read the global top ten, follow the live wire and report on your world.'])
   return shell(ctx,{title,description,path:'/download',meta:`<meta property="og:type" content="website"><meta property="og:image" content="${origin}/eagle.jpg">`,
-    content:`<div class="landing"><img class="large" src="/eagle.jpg" width="91" height="91" alt="onAir">
-    <h1>${title}</h1><p>${description}</p>${status===200?links+(note?`<div class="details">${note}</div>`:''):`<a class="button" href="/download">${zh?'了解 onAir':'About onAir'}</a>`}</div>`})
+    content:`<div class="landing"><img class="large" src="/eagle.jpg" width="91" height="91" alt="News on Air">
+    <h1>${title}</h1><p>${description}</p>${status===200?links+(note?`<div class="details">${note}</div>`:''):`<a class="button" href="/download">${zh?'了解 News on Air':'About News on Air'}</a>`}</div>`})
 }
 export function render(ctx,story){
   const {origin,packageID,zh}=ctx
@@ -77,14 +78,14 @@ export function render(ctx,story){
   const custom='onair://story/'+id
   const intent=`intent://story/${id}#Intent;scheme=onair;package=${packageID};S.browser_fallback_url=${encodeURIComponent(web)};end`
   const photo=imageCredit?'/cover/'+id+'.jpg':'/eagle.jpg'
-  const alt=imageCredit?title:'onAir'
+  const alt=imageCredit?title:'News on Air'
   const publication=new Date(story.publishedAt)
   const published=publication.toLocaleString(zh?'zh-CN':'en-GB',{year:'numeric',month:'short',day:'numeric',hour:'2-digit',minute:'2-digit',hourCycle:'h23',timeZone:'UTC'})+' UTC'
   const attribution=author||source
   const description=Array.from(attribution+' · '+(correction?.note||summary||title)).slice(0,230).join('')
-  const category=story.kind==='wire'?(zh?'24 小时快讯':'24h Live'):(zh?story.topic:topicSlugs[story.topic])||'onAir'
-  const open=zh?'在 onAir 中打开':'Open in onAir'
-  const download=zh?'下载 onAir':'Get onAir'
+  const category=story.kind==='wire'?(zh?'24 小时快讯':'24h Live'):(zh?story.topic:topicSlugs[story.topic])||'News on Air'
+  const open=zh?'在 News on Air 中打开':'Open in News on Air'
+  const download=zh?'下载 News on Air':'Get News on Air'
   const metadata=`<meta property="og:type" content="article">
 <meta property="article:published_time" content="${publication.toISOString()}">
 <meta property="og:image" content="${origin}${photo}">
@@ -95,10 +96,10 @@ export function render(ctx,story){
 <meta name="twitter:image" content="${origin}${photo}">
 <meta name="twitter:image:alt" content="${html(alt)}">
 <meta property="al:ios:url" content="${custom}">
-<meta property="al:ios:app_name" content="onAir">
+<meta property="al:ios:app_name" content="News on Air">
 <meta property="al:android:url" content="${custom}">
 <meta property="al:android:package" content="${packageID}">
-<meta property="al:android:app_name" content="onAir">
+<meta property="al:android:app_name" content="News on Air">
 <meta property="al:web:url" content="${origin}/read/${id}">
 <meta property="al:web:should_fallback" content="true">`
   const opener=`<a class="button" id="launch" href="${custom}" data-intent="${html(intent)}" data-desktop="${download}">${open}${arrow}</a>`

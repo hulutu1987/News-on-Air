@@ -48,7 +48,7 @@ internal class CommunityConsent(app: Application) {
 }
 
 internal fun storeRequest(request: Request, approved: (String) -> Boolean): Request {
-    if (!validOrigin(request.url, publicAPI, null)) throw IOException("Unexpected onAir service.")
+    if (!validOrigin(request.url, publicAPI, null)) throw IOException("Unexpected $AppName service.")
     val path = request.url.encodedPath.removePrefix("/")
     if (!requiresApproval(request.method, path)) return request
     val auth = request.header("Authorization").orEmpty()

@@ -8,7 +8,7 @@ import { execFileSync } from 'node:child_process'
 process.umask(0o077)
 const store = new Store()
 const term = createInterface({input:process.stdin, output:process.stdout})
-console.log('onAir · 本机创作者审核\n请仅由负责核验的人员使用，申请中的联系方式和头像不得对外分享。')
+console.log('News on Air · 本机创作者审核\n请仅由负责核验的人员使用，申请中的联系方式和头像不得对外分享。')
 try {
   const list = store.db.prepare("SELECT submissionID,name FROM profiles WHERE status='pending' ORDER BY submittedAt").all()
   if (!list.length) console.log('当前没有待处理的创作者申请。')

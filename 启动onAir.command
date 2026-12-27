@@ -2,7 +2,7 @@
 set -eu
 cd "${0:A:h}"
 . Tools/node-runtime.zsh
-if [[ ! -x Preview/onAir.app/Contents/MacOS/FieldNews ]]; then
+if [[ ! -x "Preview/News on Air.app/Contents/MacOS/FieldNews" ]]; then
   echo '正在构建 Mac 版…'
   Tools/build-preview.command
 fi
@@ -26,9 +26,9 @@ if ! fieldnews_is_ready; then
     echo '无法连接 8790 端口。请查看上面的错误信息。'
     exit 1
   fi
-  echo '新闻服务运行中，请保留此窗口。退出onAir后服务自动停止。'
-  open -W "$PWD/Preview/onAir.app"
+  echo '新闻服务运行中，请保留此窗口。退出 News on Air 后服务自动停止。'
+  open -W "$PWD/Preview/News on Air.app"
 else
   echo '已连接本机新闻服务。'
-  open "$PWD/Preview/onAir.app"
+  open "$PWD/Preview/News on Air.app"
 fi

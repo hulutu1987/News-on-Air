@@ -233,7 +233,7 @@ private struct NewsRoot: View {
                 }, onPublish: store.publish)
         }
         .alert(item: $app.notice) { item in
-            Alert(title: Text("onAir"), message: Text(item.message), dismissButton: .default(Text("OK")))
+            Alert(title: Text(AppBrand.name), message: Text(item.message), dismissButton: .default(Text("OK")))
         }
     }
 }

@@ -52,10 +52,10 @@ final class FieldNewsUITests: XCTestCase {
     /// Run alone on the paired phone. Do not use any of the simulator fixture accounts.
     func testPhysicalReader() {
         continueAfterFailure = false
-        let monitor = addUIInterruptionMonitor(withDescription: "onAir local network") { alert in
+        let monitor = addUIInterruptionMonitor(withDescription: "News on Air local network") { alert in
             let text = ([alert.label] + alert.staticTexts.allElementsBoundByIndex.map(\.label))
                 .joined(separator: " ").lowercased()
-            guard text.contains("onAir"),
+            guard text.contains("News on Air"),
                 ["local network", "本地网络", "局域网", "區域網路"].contains(where: text.contains)
             else { return false }
             for name in ["Allow", "OK", "允许", "好", "允許"] where alert.buttons[name].exists {
@@ -66,7 +66,7 @@ final class FieldNewsUITests: XCTestCase {
         }
         defer { removeUIInterruptionMonitor(monitor) }
         app.launch()
-        XCTAssertTrue(app.staticTexts["onAir"].waitForExistence(timeout: 15))
+        XCTAssertTrue(app.staticTexts["News on Air"].waitForExistence(timeout: 15))
         tap("Refresh stories")
         XCTAssertTrue(app.buttons["rank.1"].waitForExistence(timeout: 10))
         let date = app.staticTexts.matching(NSPredicate(format: "identifier BEGINSWITH 'published.'")).firstMatch
@@ -430,7 +430,7 @@ final class FieldNewsUITests: XCTestCase {
 
     func testSourcesAndDates() {
         launch(18791)
-        XCTAssertTrue(app.staticTexts["onAir"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["News on Air"].waitForExistence(timeout: 5))
         let date = app.staticTexts.matching(NSPredicate(format: "identifier BEGINSWITH 'published.'")).firstMatch
         XCTAssertTrue(date.waitForExistence(timeout: 5))
         XCTAssertNotNil(
@@ -512,7 +512,7 @@ final class FieldNewsUITests: XCTestCase {
 
     func testOffline() {
         launch(18793)
-        XCTAssertTrue(app.staticTexts["onAir"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["News on Air"].waitForExistence(timeout: 5))
         XCTAssertTrue(app.buttons["Offline edition · Reconnect"].waitForExistence(timeout: 10))
         shot("offline")
         tap("rank.1")

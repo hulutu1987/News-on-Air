@@ -55,7 +55,7 @@ internal data class ReadingMark(
         append("“").append(quote).append("”\n\n").append(source)
         if (language.isNotEmpty()) append(" · ").append(languageLabel)
         publicCredit(url)?.let { append('\n').append(it) }
-        if (StoryLinks.parse(link) != null) append("\n\nonAir · ").append(link)
+        if (StoryLinks.parse(link) != null) append("\n\n$AppName · ").append(link)
     }
 }
 

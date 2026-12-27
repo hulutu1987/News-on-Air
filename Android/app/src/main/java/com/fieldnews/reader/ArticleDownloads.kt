@@ -50,10 +50,15 @@ private fun Canvas.label(value: String, x: Float, y: Float, width: Float, paint:
     drawText(TextUtils.ellipsize(value, paint, width, TextUtils.TruncateAt.END).toString(), x, y, paint)
 }
 
+private fun creditLine(name: String, width: Float, paint: TextPaint): String {
+    val full = "$AppName   /   $name"
+    return if (paint.measureText(full) <= width) full else "$AppShortName   /   $name"
+}
+
 private fun Canvas.imprint(name: String, opacity: Int) {
-    val text = "onAir   /   " + name
     val paint = type(width * .046f, RasterColor.WHITE, true)
     val box = width * .78f
+    val text = creditLine(name, box, paint)
     val x = width * .11f
     val y = height * .5f
     save()
@@ -79,7 +84,8 @@ private fun writeImage(output: OutputStream, source: Bitmap, photo: DownloadPhot
         val x = width * .04f
         val y = height - size * (if (photo.caption.isNotBlank()) 3.4f else 2.2f)
         canvas.drawRect(0f, y, width.toFloat(), height.toFloat(), Paint().apply { color = 0xc00c1016.toInt() })
-        canvas.label("onAir   /   " + photo.owner, x, y + size * 1.45f, width - 2 * x, type(size, RasterColor.WHITE, true))
+        val credit = type(size, RasterColor.WHITE, true)
+        canvas.label(creditLine(photo.owner, width - 2 * x, credit), x, y + size * 1.45f, width - 2 * x, credit)
         if (photo.caption.isNotBlank()) canvas.label(photo.caption, x, y + size * 2.68f,
             width - 2 * x, type(size * .76f, RasterColor.WHITE))
         check(result.compress(Bitmap.CompressFormat.JPEG, 95, output))
@@ -98,8 +104,9 @@ private suspend fun writeReport(output: OutputStream, story: DownloadReport, cov
     fun begin() {
         number++
         canvas.drawColor(RasterColor.WHITE)
-        canvas.drawText("onAir", 84f, 83f, brand)
-        canvas.label(story.publisher, 220f, 82f, 880f, type(26f, dim, true))
+        canvas.drawText(AppName, 84f, 83f, brand)
+        val publisherX = 84f + brand.measureText(AppName) + 36f
+        canvas.label(story.publisher, publisherX, 82f, 1106f - publisherX, type(26f, dim, true))
         canvas.drawRect(84f, 112f, 1106f, 115f, brand)
         position = 155
     }
@@ -107,7 +114,8 @@ private suspend fun writeReport(output: OutputStream, story: DownloadReport, cov
         currentCoroutineContext().ensureActive()
         canvas.imprint(story.publisher, 32)
         canvas.drawRect(84f, 1562f, 1106f, 1564f, detail)
-        canvas.label("onAir   /   " + story.credit, 84f, 1618f, 909f, type(24f, ink, true))
+        val footer = type(24f, ink, true)
+        canvas.label(creditLine(story.credit, 909f, footer), 84f, 1618f, 909f, footer)
         canvas.drawText(number.toString(), 1053f, 1618f, detail)
         val data = ByteArrayOutputStream()
         check(image.compress(Bitmap.CompressFormat.JPEG, 93, data))
@@ -167,7 +175,7 @@ private suspend fun saveToDownloads(context: Context, pdf: Boolean, write: suspe
     withContext(Dispatchers.IO) {
         val resolver = context.contentResolver
         val ext = if (pdf) "pdf" else "jpg"
-        val name = "onAir-" + UUID.randomUUID().toString().take(10) + "." + ext
+        val name = "$AppShortName-" + UUID.randomUUID().toString().take(10) + "." + ext
         val values = ContentValues().apply {
             put(MediaStore.MediaColumns.DISPLAY_NAME, name)
             put(MediaStore.MediaColumns.MIME_TYPE, if (pdf) "application/pdf" else "image/jpeg")
@@ -241,7 +249,7 @@ internal fun DownloadActions(vm: NewsVM, story: DownloadReport) {
         }
         if (working) LinearProgressIndicator(Modifier.fillMaxWidth(), color = Signal)
         Text(info.ifBlank { if (story.loading) "Waiting for the full story…"
-            else "Downloads include the original source and an onAir watermark. PDFs use the original language." },
+            else "Downloads include the original source and a $AppName watermark. PDFs use the original language." },
             color = Muted, fontSize = 13.sp, lineHeight = 18.sp)
     }
 }

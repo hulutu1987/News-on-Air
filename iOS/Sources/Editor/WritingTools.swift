@@ -91,7 +91,7 @@ struct GemmaSheet: View {
                     Section("Original") { ManuscriptPreview(text: text, format: format) }
                 } else {
                     Section {
-                        Text("Cloudflare runs Google Gemma 4 for onAir. Tap Send to Gemma to share the headline, story and template below for editing. This request excludes photos, video and profile details.")
+                        Text("Cloudflare runs Google Gemma 4 for \(AppBrand.name). Tap Send to Gemma to share the headline, story and template below for editing. This request excludes photos, video and profile details.")
                         Text("Remove private information first. You can review the suggestion before changing your draft.")
                             .font(.subheadline).foregroundStyle(.secondary)
                     }
