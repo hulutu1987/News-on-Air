@@ -73,16 +73,16 @@ private class PhotoFrame(private val image: Bitmap, private val fx: Effects) {
         canvas.restore()
     }
 
-    fun jpeg(): ByteArray {
+    fun jpeg(sizes: List<Int> = listOf(2048, 1280), maxBytes: Int = 2_000_000): ByteArray {
         val buffer = ByteArrayOutputStream()
-        for (size in listOf(2048, 1280)) {
+        for (size in sizes) {
             val factor = min(1f, size / max(w, h))
             val out = Bitmap.createBitmap(max(1, (cw * factor).roundToInt()), max(1, (ch * factor).roundToInt()), Bitmap.Config.ARGB_8888)
             try {
                 draw(PhotoCanvas(out), out.width, out.height, true)
                 for (q in listOf(90, 78, 62)) {
                     buffer.reset()
-                    if (out.compress(Bitmap.CompressFormat.JPEG, q, buffer) && buffer.size() <= 2_000_000)
+                    if (out.compress(Bitmap.CompressFormat.JPEG, q, buffer) && buffer.size() <= maxBytes)
                         return buffer.toByteArray()
                 }
             } finally {
@@ -91,6 +91,21 @@ private class PhotoFrame(private val image: Bitmap, private val fx: Effects) {
         }
         error("Please use a smaller image.")
     }
+}
+
+// Draw only pixels onto a fresh software bitmap, even for an already small
+// JPEG. Re-encoding strips EXIF, embedded thumbnails and other source records.
+internal fun EditorPhoto.recodedForReport(): ByteArray {
+    val options = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+    BitmapFactory.decodeByteArray(jpeg, 0, jpeg.size, options)
+    require(options.outWidth in 1..8192 && options.outHeight in 1..8192)
+    options.inJustDecodeBounds = false
+    while (max(options.outWidth, options.outHeight) / options.inSampleSize.coerceAtLeast(1) > 2560)
+        options.inSampleSize = options.inSampleSize.coerceAtLeast(1) * 2
+    val pixels = requireNotNull(BitmapFactory.decodeByteArray(jpeg, 0, jpeg.size, options))
+    return try {
+        PhotoFrame(pixels, Effects()).jpeg(listOf(1280, 960, 640), reportPhotoLimit)
+    } finally { pixels.recycle() }
 }
 
 @Composable

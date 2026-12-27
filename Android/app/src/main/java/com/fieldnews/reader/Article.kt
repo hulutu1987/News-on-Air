@@ -672,6 +672,9 @@ private fun ArticleReading(vm: NewsVM, story: JSONObject, marks: StoryHighlights
             Text(byline(story), color = Ink, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
         }
         SmallNote("Published " + stamp(story.str("publishedAt"), true))
+        if (author != null) {
+            ReportMetadata(story.str("dateline"), story.editTimestamp())
+        }
         if (contributor != null && contributor.str("id") != forwarder?.str("id")) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Avatar(vm, contributor.str("avatarURL"), 22.dp)

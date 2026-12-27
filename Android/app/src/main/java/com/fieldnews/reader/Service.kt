@@ -224,7 +224,7 @@ internal class NewsService(private val app:Application, private val hasCloud:Boo
     suspend fun libraryCall(base:String,storage:String,path:String,method:String="GET",body:JSONObject?=null) =
         withContext(Dispatchers.IO) {
             require(base == community && (path == "library" || path.matches(Regex("library/photos/[0-9a-f]{64}")) ||
-                (path == "editor/gemma" && method == "POST" && body?.opt("consent") == true)))
+                (path in setOf("editor/gemma", "editor/photo") && method == "POST" && body?.opt("consent") == true)))
             val auth=mutex.withLock {
                 check(dataKey(base)==storage)
                 val token=checkNotNull(sessions[vault.active(base)])

@@ -8,6 +8,12 @@ The native Kotlin and Jetpack Compose app supports Android 10 (API 29) and later
 
 Open the downloaded file and tap **Install**. The signed APK connects to the hosted News on Air service automatically and creates a separate session for each installation. To update the GitHub edition of onAir 1.2.0, install the new APK over it. The package name and signing certificate are unchanged. The build instructions below are for developers running their own service. If a test version with a different signature is installed, keep it until you have backed up drafts and account recovery details. Uninstalling can remove local notes.
 
+## Draft a report from one photo (1.3.0 source)
+
+Choose a template and add photos in **Write a story**. With a connected account and a server that advertises `photoEditorEnabled`, open **AI report**. Select one image and the output language. **Send selected photo** authorizes one request to Google Gemma on Cloudflare Workers AI. The app sends a resized JPEG without image metadata, the template and language. Existing text, byline and reporting location are excluded from this request. Normal draft sync remains separate.
+
+Review the proposed caption, headline and report against your sources. Edit the suggestion, then choose **Use caption** or **Use report**. Replacing existing content requires confirmation. **Undo** restores both the text and caption. Type a confirmed location in **Dateline** only if you want it public. Account attribution and the last edit time appear separately from publication time. Verification and safety review still apply.
+
 ## Build from source
 
 Open this directory in Android Studio, or install JDK 17 or 21, Android SDK Platform 36 and the Android SDK Build Tools. Set `ANDROID_HOME` or let Android Studio create `local.properties`. Run from `Android/` with the included Gradle wrapper. The first build downloads dependencies.

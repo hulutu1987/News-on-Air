@@ -38,6 +38,18 @@ internal class LibrarySync(
         return request.suggestion(reply)
     }
 
+    suspend fun photoReport(photo: EditorPhoto, format: StoryTemplate, language: String, consent: Boolean): PhotoReport {
+        fun available() = !closed && latest?.opt("photoEditorEnabled") == true
+        check(consent && available())
+        val payload = withContext(Dispatchers.Default) {
+            photoReportPayload(photo.recodedForReport(), format, language, consent)
+        }
+        check(available())
+        val reply = service.libraryCall(endpoint, slot, "editor/photo", "POST", payload)
+        check(available())
+        return PhotoReport.parse(reply, format)
+    }
+
     fun dismiss(id: String, hide: Boolean) {
         journal.dismissals.change(id, hide)
         if (journal.dismissals.supported) changed() else persist()

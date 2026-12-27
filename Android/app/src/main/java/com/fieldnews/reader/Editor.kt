@@ -59,10 +59,11 @@ fun Editor(vm: NewsVM, close: () -> Unit, verify: () -> Unit, published: (String
     var preview by rememberSaveable { mutableStateOf(false) }
     var tool by remember { mutableStateOf<EditorialTool?>(null) }
     var formats by remember(storage) { mutableStateOf(false) }
+    var photoDraft by remember(storage) { mutableStateOf<EditorialDraft?>(null) }
     var gemma by remember(storage) { mutableStateOf<GemmaEdit?>(null) }
     var showVersions by remember(storage) { mutableStateOf(false) }
     var restoreVersion by remember(storage) { mutableStateOf<DraftBackup?>(null) }
-    val history = remember(storage) { mutableStateListOf<Pair<EditorText,EditorText>>() }
+    val history = remember(storage) { mutableStateListOf<ToolEdit>() }
     val scroll = rememberScrollState()
 
     LaunchedEffect(storage) {
@@ -85,10 +86,10 @@ fun Editor(vm: NewsVM, close: () -> Unit, verify: () -> Unit, published: (String
             notice = "Draft synced"
         }
     }
-    fun edit(next: EditorialDraft) {
+    fun edit(next: EditorialDraft, userEdit: Boolean = true) {
         if (draft == next) return
         library?.edit()
-        draft = next
+        draft = if (userEdit) next.timestamped() else next
         if (draft == saved) library?.unchanged()
     }
     fun write(value: EditorialDraft) = library?.save(value) ?: storage.save(value)
@@ -122,7 +123,7 @@ fun Editor(vm: NewsVM, close: () -> Unit, verify: () -> Unit, published: (String
             if (!persist()) { uploadFailed = true; return@LaunchedEffect }
             val remote = vm.uploadVideo(vm.storageKey, requireNotNull(clip.bytes))
             if (draft.video?.key != clip.key) return@LaunchedEffect
-            edit(draft.copy(video = clip.copy(remote = remote)))
+            edit(draft.copy(video = clip.copy(remote = remote)), userEdit = false)
             persist()
         } catch (e: CancellationException) { throw e }
         catch (_: Exception) { uploadFailed = true }
@@ -162,13 +163,13 @@ fun Editor(vm: NewsVM, close: () -> Unit, verify: () -> Unit, published: (String
             busy = false
         }
     }
-    fun applyText(text: EditorText) {
-        if (text != draft.text) {
-            history += draft.text to text
-            if (history.size > 20) history.removeAt(0)
-            edit(draft.copy(text = text))
-        }
+    fun applyTool(next: EditorialDraft, photo: EditorPhoto? = null) {
+        if (next == draft) return
+        history += ToolEdit(draft, next, photo?.id)
+        if (history.size > 20) history.removeAt(0)
+        edit(next)
     }
+    fun applyText(text: EditorText) = applyTool(draft.copy(text = text))
     fun formatText(text: EditorText) {
         if (!text.fits(draft.format)) {
             error = "This edit would exceed the headline or story limit. Your draft hasn’t changed."
@@ -188,10 +189,17 @@ fun Editor(vm: NewsVM, close: () -> Unit, verify: () -> Unit, published: (String
             else -> gemma = GemmaEdit(draft.text, draft.format)
         }
     }
+    fun canReport() = library != null && vm.library === library && !busy && !vm.switchingAccount &&
+        vm.photoEditorEnabled && vm.community && !vm.readOnly && vm.online
+    fun startReport() {
+        menu = false
+        focus.clearFocus()
+        if (canReport() && draft.photos.isNotEmpty()) photoDraft = draft
+    }
     fun undoTool() {
         menu = false
-        if (history.lastOrNull()?.second == draft.text) {
-            edit(draft.copy(text = history.removeAt(history.lastIndex).first))
+        if (history.lastOrNull()?.canUndo(draft) == true) {
+            edit(history.removeAt(history.lastIndex).undo(draft))
             notice = "Edit undone"
         }
     }
@@ -268,10 +276,13 @@ fun Editor(vm: NewsVM, close: () -> Unit, verify: () -> Unit, published: (String
                         Icon(Icons.Default.MoreHoriz, "More editing options", tint = Signal)
                     }
                     DropdownMenu(menu, { menu = false }) {
-                        DropdownMenuItem(text = { Text("Undo last tool edit") }, enabled = history.lastOrNull()?.second == draft.text,
+                        DropdownMenuItem(text = { Text("Undo last tool edit") }, enabled = history.lastOrNull()?.canUndo(draft) == true,
                             onClick = ::undoTool)
                         DropdownMenuItem(text = { Text("Paragraph tools") }, enabled = draft.text.body.isNotBlank(),
                             onClick = { menu = false; focus.clearFocus(); formats = true })
+                        if (vm.photoEditorEnabled && library != null) DropdownMenuItem(
+                            text = { Text("AI report") }, enabled = canReport() && draft.photos.isNotEmpty(),
+                            onClick = ::startReport)
                         if (vm.gemmaEditorEnabled && library != null) DropdownMenuItem(
                             text = { Text("Edit with Gemma") }, enabled = vm.community && !vm.readOnly && vm.online,
                             onClick = ::startGemma)
@@ -320,7 +331,7 @@ fun Editor(vm: NewsVM, close: () -> Unit, verify: () -> Unit, published: (String
                             label = { Text("Gemma") },
                             leadingIcon = { Icon(Icons.Default.AutoAwesome, null, Modifier.size(16.dp)) })
                     }
-                    if (history.lastOrNull()?.second == draft.text) {
+                    if (history.lastOrNull()?.canUndo(draft) == true) {
                         TextButton(onClick = ::undoTool, enabled = !busy) { Text("Undo") }
                     }
                 }
@@ -328,15 +339,31 @@ fun Editor(vm: NewsVM, close: () -> Unit, verify: () -> Unit, published: (String
                     Text("Your full draft is here. Shorten it or choose a longer format to publish.", color = Signal, fontSize = 13.sp)
                 }
                 HorizontalDivider()
+                ReportMetadata("", draft.editedAt, vm.me.str("name"))
+                OutlinedTextField(draft.dateline, { raw ->
+                    val place = raw.replace(Regex("[\r\n\t\u0085\u2028\u2029]+"), " ")
+                    if (place.validDateline()) edit(draft.copy(dateline = place))
+                }, Modifier.fillMaxWidth().testTag("composer.dateline"), enabled = !busy,
+                    label = { Text("Dateline · optional") }, placeholder = { Text("City or reporting location") },
+                    singleLine = true, supportingText = { Text("Public on publication · ${draft.dateline.editorCount()} / 80") })
                 Row(Modifier.fillMaxWidth().clickable { focus.clearFocus(); countryPicker = true }.heightIn(min = 42.dp),
                     verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
                     Icon(Icons.Default.Place, null, Modifier.size(18.dp), tint = Signal)
-                    Text("Story location", Modifier.weight(1f), color = Signal, fontSize = 14.sp)
+                    Text("Story country", Modifier.weight(1f), color = Signal, fontSize = 14.sp)
                     Text(if (draft.country.isEmpty()) "Global or unknown" else countryLabel(draft.country),
                         Modifier.widthIn(max = 162.dp), fontSize = 14.sp, color = Muted)
                     Icon(Icons.Default.ChevronRight, null, Modifier.size(18.dp), tint = Muted)
                 }
                 EditorPhotos(draft.photos) { edit(draft.copy(photos = it)) }
+                if (vm.photoEditorEnabled && library != null && draft.photos.isNotEmpty()) {
+                    OutlinedButton(onClick = ::startReport, enabled = canReport(),
+                        modifier = Modifier.fillMaxWidth().testTag("composer.photoReport")) {
+                        Icon(Icons.Default.AutoAwesome, null, Modifier.size(18.dp))
+                        Spacer(Modifier.width(8.dp))
+                        Text("AI report")
+                    }
+                    SmallNote(if (canReport()) "Choose a photo to draft a caption and story." else "Reconnect to create a report from a photo.")
+                }
                 HorizontalDivider()
                 VideoEditor(vm, draft.video, uploading, uploadFailed, { uploadAttempt++ }) { clip ->
                     edit(draft.copy(video = clip))
@@ -388,6 +415,25 @@ fun Editor(vm: NewsVM, close: () -> Unit, verify: () -> Unit, published: (String
     if (formats) ParagraphToolDialog(draft.text, draft.format, { formats = false }) { source, result ->
         formats = false
         if (draft.text == source) formatText(result)
+    }
+    if (library != null) photoDraft?.let { source ->
+        fun current() = !vm.switchingAccount && vm.library === library && photoDraft === source && draft === source
+        key(storage, source) {
+            PhotoReportDialog(source, vm.me.str("name"), current(), canReport(),
+                send = { photo, language ->
+                    check(current() && canReport())
+                    library.photoReport(photo, source.format, language, consent = true)
+                },
+                discard = { photoDraft = null },
+                apply = { photo, report, captionOnly ->
+                    if (current() && canReport()) {
+                        applyTool(source.applyReport(photo.id, report, captionOnly), photo)
+                        notice = if (captionOnly) "Caption applied" else "Report applied"
+                        scope.launch { scroll.animateScrollTo(0) }
+                    }
+                    photoDraft = null
+                })
+        }
     }
     if (library != null) gemma?.let { request ->
         fun current() = !vm.switchingAccount && vm.library === library && gemma === request &&
@@ -639,6 +685,7 @@ private fun StoryPreview(vm: NewsVM, draft: EditorialDraft, verified: Boolean, r
                 Text(category, color = Signal, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
                 Text(title, color = Ink, fontFamily = font, fontSize = 28.sp, lineHeight = 34.sp, fontWeight = FontWeight.Bold)
             }
+            ReportMetadata(draft.dateline, draft.editedAt, vm.me.str("name"))
             val n = content.body.editorCount()
             Text("Original story  ·  $n " + if (n == 1) "character" else "characters", color = Muted, fontSize = 14.sp)
             draft.video?.let { DraftPlayer(vm, it) }

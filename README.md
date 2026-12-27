@@ -83,6 +83,17 @@ News on Air was previously called onAir. Install the new APK over the 1.2.0 GitH
 - **Report.** Write short, medium or long reports with photos or video, save drafts and export credited images and PDFs. Clean up paragraphs, split long ones, make lists or format quotes locally. With your confirmation, **Google Gemma 4** on Cloudflare can suggest copyedits for review. You decide what to apply. The hosted service handles creator verification, comments, ratings, reports and moderation.
 - **Sync.** Pair devices to share saved stories, drafts, preferences and account state across platforms. Host the collector, ranking service, community API and web reader under your own accounts.
 
+### Write a report from one photo
+
+The photo editor is available in the 1.3.0 source for iOS and Android. The downloadable 1.2.1 APK predates this feature.
+
+1. Open **Write**, choose a brief (300 characters), report (1,000) or feature (2,000), add a photo and tap **AI report**. Choose one image and a language. English, Simplified Chinese, Traditional Chinese and the device language are available.
+2. Confirm the selected image. Google Gemma 4 screens it and suggests a caption, headline, lead and supporting detail. Edit the suggestion, then select **Use caption** or **Use report**. Replacing existing copy requires confirmation. Undo restores the prior text and caption.
+3. Add a confirmed city or district, or leave the location blank. The byline comes from your account. Publishing still requires creator verification. The device records the last edit separately from the publication time.
+4. Verify who, what, when and where with sources you can cite. Explain why and how only when supported by your reporting. Check the preview before submitting.
+
+Every request requires consent to send a compressed copy of one photo, its language and the story format. Embedded metadata is removed, but faces, signs and addresses can still identify people. Draft sync and publication review run separately. Manual editing works without AI access.
+
 When you build from source, the default service URLs end in `.invalid`. The prebuilt Android APK above connects to the hosted News on Air service. The repository contains the applications, backend, deployment tooling and tests. You provide live sources, hosting and any credentials required by the features you enable.
 
 ## Run the source locally

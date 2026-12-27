@@ -105,7 +105,7 @@ function passages(text) {
   return output
 }
 export function sample(item, publisherOnly=false) {
-  const fields=[item.title,item.summary,item.body,item.handle,item.source,item.imageCredit,
+  const fields=[item.title,item.summary,item.body,item.dateline,item.handle,item.source,item.imageCredit,
     ...(item.images??[]).map(x=>x.caption),...(item.related??[]).flatMap(x=>[x.title,x.source])].filter(Boolean)
   if(!fields.length || fields.join('').length>18000 || fields.some(x=>typeof x!=='string'||unsafeText(x)) ||
       unsafeText(fields.join(' '))) return null

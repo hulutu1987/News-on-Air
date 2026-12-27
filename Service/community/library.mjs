@@ -1,6 +1,6 @@
 import {Buffer} from 'node:buffer'
 import {createHash} from 'node:crypto'
-import {check,topics,formats,maxImageBytes} from '../fields.mjs'
+import {check,topics,formats,maxImageBytes,editorialDetails} from '../fields.mjs'
 import {dismissedIDs} from './recommendations.mjs'
 import {pushPreferences} from './push.mjs'
 import {ownedClip} from '../videos.mjs'
@@ -76,6 +76,7 @@ function manuscript(input){
     typeof input.country==='string'&&/^(?:[A-Z]{2})?$/.test(input.country)&&typeof input.autoFormat==='boolean'&&
     Array.isArray(input.pictures)&&input.pictures.length<=4,'Invalid manuscript.')
   return {title:text(input.title,4096),body:text(input.body,64000),topic:input.topic,format:input.format,
+    ...editorialDetails(input,true),
     ...(input.videoID!=null&&{videoID:input.videoID}),
     country:input.country,autoFormat:input.autoFormat,pictures:input.pictures.map(p=>{
       check(object(p)&&typeof p.hash==='string'&&hashPattern.test(p.hash),'Invalid photo reference.')
@@ -109,7 +110,8 @@ function legacy(row){
 }
 
 export class Library {
-  constructor(store,gemmaEditorEnabled=false){
+  constructor(store,gemmaEditorEnabled=false,photoEditorEnabled=false){
+    this.photoEditorEnabled=photoEditorEnabled
     this.gemmaEditorEnabled=gemmaEditorEnabled
     this.store=store
     this.db=store.db
@@ -124,7 +126,8 @@ export class Library {
   }
   snapshot(user){
     const row=this.db.prepare('SELECT * FROM library_state WHERE owner=?').get(user)
-    const features={supportsPersonalizedNews:true,supportsDismissals:true,gemmaEditorEnabled:this.gemmaEditorEnabled}
+    const features={supportsPersonalizedNews:true,supportsDismissals:true,gemmaEditorEnabled:this.gemmaEditorEnabled,
+      photoEditorEnabled:this.photoEditorEnabled}
     if(!row)return {...features,dismissedIDs:[],revision:0,topics:null,settings:{},bookmarks:[],draftVersion:0,draft:null,history:[]}
     const saved=this.db.prepare(`SELECT l.storyID, CASE WHEN s.id IS NULL THEN l.archive END AS archive
       FROM library_saved l LEFT JOIN stories s ON s.id=l.storyID WHERE l.owner=? ORDER BY l.position DESC`).all(user)
@@ -221,7 +224,17 @@ export class Library {
       check(db.prepare('SELECT 1 FROM library_photos WHERE owner=? AND hash=?').get(user,pic.hash),
         'Upload the original photo and retry.',409)
     }
-    if(backupOnly||(row.draft&&next&&(base!==row.draftVersion||writer!==row.writer))){
+    // Older apps cannot distinguish removing a location from opening a
+    // draft without the new fields. Ignore a pure round trip. If the copy
+    // changed, keep the original for recovery, even on the same device.
+    const previous=parse(row.draft)
+    const legacy=previous && next && (previous.editedAt || previous.dateline) &&
+      !next.editedAt && !next.dateline
+    if(legacy){
+      const {editedAt,dateline,...content}=previous
+      if(draft===encode(content))return
+    }
+    if(backupOnly||(row.draft&&next&&(legacy||base!==row.draftVersion||writer!==row.writer))){
       db.prepare('INSERT INTO library_history VALUES(?,?,?,?)').run(user,row.draftVersion,
         backupOnly?new Date().toISOString():row.updatedAt,backupOnly?draft:row.draft)
       db.prepare(`DELETE FROM library_history WHERE owner=? AND version NOT IN (

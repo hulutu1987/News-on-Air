@@ -74,7 +74,22 @@ actor PhotoProcessor {
     }
 
     func jpeg(_ data: Data, look: PhotoLook, crop: Crop) -> Data? {
-        for size in [2048, 1280] {
+        jpeg(data, look: look, crop: crop, sizes: [2048, 1280], limit: 2_000_000)
+    }
+
+    /// Never send the stored file, even if it already fits the byte limit.
+    /// Rendering the selected edited photo strips GPS and camera metadata.
+    func reportPayload(_ picture: DraftPicture, format: NewsFormat, language: String, consent: Bool) -> [String: Any]? {
+        guard consent, !Task.isCancelled,
+              language.range(of: #"^[a-z]{2,3}(?:-[A-Z][a-z]{3})?$"#, options: .regularExpression) != nil,
+              let bytes = jpeg(picture.data, look: PhotoLook(), crop: Crop(), sizes: [1280, 960, 720],
+                               limit: PhotoReport.maximumBytes) else { return nil }
+        return ["image": bytes.base64EncodedString(), "format": format.rawValue,
+                "language": language, "consent": true]
+    }
+
+    private func jpeg(_ data: Data, look: PhotoLook, crop: Crop, sizes: [Int], limit: Int) -> Data? {
+        for size in sizes {
             guard let image = render(data, look: look, crop: crop, maxSize: size) else { return nil }
             for quality in [0.90, 0.78, 0.62] {
                 let bytes = NSMutableData()
@@ -84,7 +99,7 @@ actor PhotoProcessor {
                 else { return nil }
                 let properties = [kCGImageDestinationLossyCompressionQuality: quality] as CFDictionary
                 CGImageDestinationAddImage(destination, image, properties)
-                if CGImageDestinationFinalize(destination), bytes.length <= 2_000_000 { return bytes as Data }
+                if CGImageDestinationFinalize(destination), bytes.length <= limit { return bytes as Data }
             }
         }
         return nil

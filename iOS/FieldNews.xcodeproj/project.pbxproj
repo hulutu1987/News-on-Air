@@ -58,6 +58,7 @@
 		CC0F2537D4D0FAFC522F7FF6 /* LibrarySync.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9431D65E35AF220104792623 /* LibrarySync.swift */; };
 		DD5AC62B9046C4576D93952B /* FieldNewsApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = CB51C1B898680B0D1FDB90B5 /* FieldNewsApp.swift */; };
 		E4F91E735ECF58CC4CE3C780 /* ShareStory.swift in Sources */ = {isa = PBXBuildFile; fileRef = CD3E5EDCAC7FF969D996FA01 /* ShareStory.swift */; };
+		A71D0FE632D84CD3917C32B5 /* PhotoReportSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = C8D7F6A3B1074EEF803AE4B1 /* PhotoReportSheet.swift */; };
 		E905A3EA1995FFE5328EBE64 /* WritingTools.swift in Sources */ = {isa = PBXBuildFile; fileRef = 60807492DDF5E61E3911D9D6 /* WritingTools.swift */; };
 		F24C4063E86B86AC40A8C792 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = D60225BB427EBF6DC6793AB7 /* Assets.xcassets */; };
 		F45266E50AD4F813889B56E8 /* AppBrand.swift in Sources */ = {isa = PBXBuildFile; fileRef = 10568CB2128E7EEC7137B05B /* AppBrand.swift */; };
@@ -94,6 +95,7 @@
 		4CDED248F6C2377F3C43732F /* FieldNewsUITests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = FieldNewsUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		521A1275C9FBAB441B37D415 /* HighlightedText.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HighlightedText.swift; sourceTree = "<group>"; };
 		570F1DBE0F409961A870BB68 /* LinkedDevices.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LinkedDevices.swift; sourceTree = "<group>"; };
+		C8D7F6A3B1074EEF803AE4B1 /* PhotoReportSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PhotoReportSheet.swift; sourceTree = "<group>"; };
 		60807492DDF5E61E3911D9D6 /* WritingTools.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WritingTools.swift; sourceTree = "<group>"; };
 		634BBA193FB007E691831A8A /* ExportText.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExportText.swift; sourceTree = "<group>"; };
 		64AC30859CEA2F20F5BF7E64 /* ComposerPreview.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ComposerPreview.swift; sourceTree = "<group>"; };
@@ -239,6 +241,7 @@
 				17A09C1CDB7A7A22B09BC7E6 /* PublicationConsentView.swift */,
 				D9BC95E708FAFE1AF44C73AA /* StoryCountryPicker.swift */,
 				EBA9EDCCD3D270C7E7B1D293 /* VideoProcessor.swift */,
+				C8D7F6A3B1074EEF803AE4B1 /* PhotoReportSheet.swift */,
 				60807492DDF5E61E3911D9D6 /* WritingTools.swift */,
 				44D651AC29E9801ECFB48698 /* YouTubePlayback.swift */,
 			);
@@ -426,6 +429,7 @@
 				2257FCC2C4E9AF9FEC508911 /* VoiceComment.swift in Sources */,
 				3C5B31864C97F3E0B61B9049 /* WireNotifications.swift in Sources */,
 				2F014A35CF417588FC407A0B /* WirePush.swift in Sources */,
+				A71D0FE632D84CD3917C32B5 /* PhotoReportSheet.swift in Sources */,
 				E905A3EA1995FFE5328EBE64 /* WritingTools.swift in Sources */,
 				92265C24BFA6E94B1A47FF03 /* YouTubePlayback.swift in Sources */,
 			);
@@ -530,7 +534,7 @@
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				CODE_SIGN_STYLE = Automatic;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 13;
+				CURRENT_PROJECT_VERSION = 14;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
 				ENABLE_NS_ASSERTIONS = NO;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
@@ -546,7 +550,7 @@
 				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
 				"IPHONEOS_DEPLOYMENT_TARGET[sdk=macosx*]" = 26.0;
 				MACOSX_DEPLOYMENT_TARGET = 26.0;
-				MARKETING_VERSION = 1.2.1;
+				MARKETING_VERSION = 1.3.0;
 				MTL_ENABLE_DEBUG_INFO = NO;
 				MTL_FAST_MATH = YES;
 				PRODUCT_NAME = "$(TARGET_NAME)";
@@ -595,7 +599,7 @@
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				CODE_SIGN_STYLE = Automatic;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 13;
+				CURRENT_PROJECT_VERSION = 14;
 				DEBUG_INFORMATION_FORMAT = dwarf;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
 				ENABLE_TESTABILITY = YES;
@@ -617,7 +621,7 @@
 				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
 				"IPHONEOS_DEPLOYMENT_TARGET[sdk=macosx*]" = 26.0;
 				MACOSX_DEPLOYMENT_TARGET = 26.0;
-				MARKETING_VERSION = 1.2.1;
+				MARKETING_VERSION = 1.3.0;
 				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
 				MTL_FAST_MATH = YES;
 				ONLY_ACTIVE_ARCH = YES;

@@ -333,7 +333,7 @@ export class CommunityStore {
     return new Map(rows.map(s=>[s.id,s]));
   }
 
-  publish(reader, { title, body, topic, format, images, review, country=null, approvedClip=null }) {
+  publish(reader, { title, body, topic, format, images, review, dateline, editedAt, country=null, approvedClip=null }) {
     check(review?.safety === "passed", "Publication requires safety review.", 422);
     return this.atomic(() => {
       this.requireCreator(reader);
@@ -344,6 +344,7 @@ export class CommunityStore {
       const photos = images.map(pic => ({ ...pic, id: randomUUID() }));
       const pictures = photos.map(pic => ({ caption: pic.caption, url: image(pic.id) }));
       const payload = { title, body, topic, format, review, country, summary: excerpt(body), region: 'Local',
+        ...(dateline && {dateline}), ...(editedAt && {editedAt}),
         ...(approvedClip && {video:{kind:'upload',url:'/videos/'+approvedClip,source:'Creator video'}}),
         source: 'Original', url: null, imageURL: pictures[0]?.url ?? null,
         imageCredit: pictures.length ? 'Author photo' : null, score: 0, related: [], pictures };

@@ -118,6 +118,9 @@ function resolve(store,id,now){
     /^\/media\/(safe-[a-f0-9]{64})$/.exec(data.imageURL)?.[1]
   const language=media?(source==='Agência Brasil'?'pt':/\p{Script=Han}/u.test(title+summary)?'zh':'en'):null
   return {cover,story:{id,kind:row.kind,title,summary,source,publishedAt:row.publishedAt,url,topic,language,
+    ...(original && usable(data.dateline) && {dateline:data.dateline}),
+    ...(original && Number.isSafeInteger(data.editedAt) && data.editedAt>0 &&
+      data.editedAt<=Date.parse(row.publishedAt) && {editedAt:data.editedAt}),
     author:original?row.creator:null,submittedBy:data.linkShared?row.creator:null,forwardedBy:row.target?row.sender:null,
     paragraphs:original?data.body.split(/(?:\r\n?|\n|\u2029)+/).map(p=>p.trim()).filter(Boolean):[],
     correction,imageCredit:cover?credit:null}}

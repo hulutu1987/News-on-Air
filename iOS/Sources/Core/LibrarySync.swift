@@ -12,6 +12,8 @@ struct LibraryDraft: Codable, Equatable {
     let title, body, topic: String
     let format: NewsFormat
     let country: String
+    let dateline: String?
+    let editedAt: Int64?
     let autoFormat: Bool
     let pictures: [Picture]
     var videoID: String?
@@ -20,6 +22,7 @@ struct LibraryDraft: Codable, Equatable {
     var fitsCloud: Bool {
         title.utf16.count <= 4_096 && body.utf16.count <= 64_000 && newsTopics.contains(topic)
             && (country.isEmpty || country.range(of: #"^[A-Z]{2}$"#, options: .regularExpression) != nil)
+            && (dateline.map { ComposerDraft(dateline: $0).validPlace } ?? true)
             && pictures.count <= ComposerDraft.maximumPictures && pictures.allSatisfy { $0.caption.utf16.count <= 4_096 }
     }
 
@@ -34,6 +37,8 @@ struct LibraryDraft: Codable, Equatable {
         topic = draft.topic
         format = draft.format
         country = draft.country
+        dateline = draft.dateline.isEmpty ? nil : draft.dateline
+        editedAt = draft.editedAt
         autoFormat = draft.autoFormat
         pictures = draft.pictures.map { Picture(hash: Self.digest($0.data), caption: $0.caption) }
         videoID = draft.video?.videoID
@@ -57,6 +62,7 @@ struct LibrarySnapshot: Codable {
     var supportsDismissals: Bool? = nil
     var dismissedIDs: [String]? = nil
     var gemmaEditorEnabled: Bool? = nil
+    var photoEditorEnabled: Bool? = nil
     let bookmarks: [Story]
     let draftVersion: Int
     let draft: LibraryDraft?
@@ -226,6 +232,7 @@ final class LibrarySync {
     private(set) var supportsPersonalizedNews = false
     private var supportsDismissals = false
     private(set) var gemmaEditorEnabled = false
+    private(set) var photoEditorEnabled = false
     private var confirmedRanking: RankingInputs?
     private var queuedDismissal: StoryDismissals.Edit? { supportsDismissals ? journal.dismissals?.next : nil }
     var dismissedIDs: Set<String> { journal.dismissals?.ids ?? [] }
@@ -627,6 +634,7 @@ final class LibrarySync {
         }
         supportsDismissals = snapshot.supportsDismissals == true && snapshot.dismissedIDs != nil
         gemmaEditorEnabled = snapshot.gemmaEditorEnabled == true
+        photoEditorEnabled = snapshot.photoEditorEnabled == true
         if supportsDismissals, let ids = snapshot.dismissedIDs {
             if journal.dismissals == nil { journal.dismissals = StoryDismissals() }
             journal.dismissals?.accept(ids, revision: snapshot.revision, replyTo: dismissal)
@@ -697,6 +705,7 @@ final class LibrarySync {
             }
         }
         return ComposerDraft(text: Manuscript(title: draft.title, body: draft.body), topic: draft.topic, format: draft.format,
-                             country: draft.country, pictures: pictures, autoFormat: draft.autoFormat, video: video)
+                             country: draft.country, pictures: pictures, autoFormat: draft.autoFormat, video: video,
+                             dateline: draft.dateline ?? "", editedAt: draft.editedAt)
     }
 }

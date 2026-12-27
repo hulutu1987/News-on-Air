@@ -467,7 +467,7 @@ final class NewsAPI: NSObject, URLSessionTaskDelegate {
         req.httpMethod = method
         try consent.authorize(&req, path: path)
         if DistributionPolicy.isPublic { req.httpShouldHandleCookies = false }
-        let privateContent = path == "videos" || path.hasPrefix("videos/") || path == "editor/gemma"
+        let privateContent = path == "videos" || path.hasPrefix("videos/") || path == "editor/gemma" || path == "editor/photo"
         if privateContent {
             #if ONAIR_FIELD_TEST && DEBUG && NEWSMAN_DEVICE && os(iOS) && !targetEnvironment(simulator) && !targetEnvironment(macCatalyst)
                 guard community, PlaybackCheck.allows(base) else { throw URLError(.badURL) }
@@ -486,7 +486,7 @@ final class NewsAPI: NSObject, URLSessionTaskDelegate {
         if let auth { req.setValue("Bearer \(auth)", forHTTPHeaderField: "Authorization") }
         if let json {
             req.setValue("application/json", forHTTPHeaderField: "Content-Type")
-            req.httpBody = try JSONSerialization.data(withJSONObject: json)
+            req.httpBody = try JSONSerialization.data(withJSONObject: json, options: path == "editor/photo" ? .withoutEscapingSlashes : [])
         }
         let data: Data
         let response: HTTPURLResponse
@@ -510,7 +510,8 @@ final class NewsAPI: NSObject, URLSessionTaskDelegate {
         if gateway != nil && ["feed", "session"].contains(path), (300..<500).contains(code) {
             throw CommunityRouting.Failure.denied
         }
-        if code == 429 && path == "editor/gemma" { throw APIError.editorLimit }
+        if code == 422 && path == "editor/photo" { throw APIError.photoUnavailable }
+        if code == 429 && (path == "editor/gemma" || path == "editor/photo") { throw APIError.editorLimit }
         if code == 409 && path == "library" { throw APIError.missingPhoto }
         if code == 404 && method == "GET" && path.hasPrefix("stories/") { throw APIError.unavailable }
         guard (200...299).contains(code) else {
@@ -520,9 +521,10 @@ final class NewsAPI: NSObject, URLSessionTaskDelegate {
         return (data, response)
     }
     enum APIError: LocalizedError {
-        case unavailable, expired, missingPhoto, editorLimit
+        case unavailable, expired, missingPhoto, editorLimit, photoUnavailable
         var errorDescription: String? {
             switch self {
+            case .photoUnavailable: "This photo could not be assessed or did not pass safety checks. Try a different photo."
             case .editorLimit: "Cloud editing has reached its limit. Try again later or use Format and AI proofread."
             case .missingPhoto: "A draft photo needs to be uploaded again."
             case .expired: "Your session has expired. Refresh to reconnect."

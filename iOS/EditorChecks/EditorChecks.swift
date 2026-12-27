@@ -6,12 +6,72 @@ import UniformTypeIdentifiers
 @main
 struct EditorChecks {
     static func main() async throws {
+        try checkReports()
         checkText()
         checkParagraphTools()
         await checkSuggestions()
         try await checkStorage()
         await checkPictures()
         print("All editor checks passed.")
+    }
+
+    static func checkReports() throws {
+        let a = DraftPicture(data: Data([1]), caption: "First")
+        let b = DraftPicture(data: Data([2]), caption: "Second")
+        let original = Manuscript(title: "Original", body: "Do not overwrite this text.")
+        var draft = ComposerDraft(text: original, pictures: [a, b], dateline: "Taipei")
+        let response = #"{"caption":"A ferry at the dock.","title":"Ferry at dock","body":"A ferry is visible.\nRopes lead to the quay.","author":"Fictitious","dateline":"Unknown"}"#
+        let proposal = try JSONDecoder().decode(PhotoReport.self, from: Data(response.utf8))
+        let caption = ToolEdit(draft: draft, report: proposal, pictureID: b.id, captionOnly: true)!
+        caption.apply(to: &draft)
+        precondition(draft.text == original && draft.pictures[0] == a && draft.pictures[1].caption == proposal.caption)
+        precondition(draft.pictures[1].data == b.data && draft.pictures[1].id == b.id && draft.dateline == "Taipei")
+        precondition(draft.editedAt != nil)
+        caption.apply(to: &draft, undo: true)
+        precondition(draft.pictures == [a, b] && draft.text == original)
+        let report = ToolEdit(draft: draft, report: proposal, pictureID: b.id, captionOnly: false)!
+        report.apply(to: &draft)
+        precondition(draft.text == proposal.manuscript && draft.dateline == "Taipei")
+        report.apply(to: &draft, undo: true)
+        precondition(draft.text == original && draft.pictures == [a, b])
+        draft.pictures.removeLast()
+        report.apply(to: &draft)
+        precondition(draft.pictures == [a] && draft.text == original)
+        var blank = ComposerDraft(pictures: [b])
+        let fromPhoto = ToolEdit(draft: blank, report: proposal, pictureID: b.id, captionOnly: false)!
+        fromPhoto.apply(to: &blank)
+        precondition(blank.text == proposal.manuscript && blank.validationMessage == nil)
+        var invalid = proposal
+        invalid.caption = String(repeating: "x", count: 151)
+        precondition(ToolEdit(draft: blank, report: invalid, pictureID: b.id, captionOnly: true) == nil)
+        invalid.caption = "OK"
+        invalid.body = String(repeating: "x", count: 301)
+        precondition(!invalid.valid(for: .short) && invalid.valid(for: .medium))
+        invalid.title = "Unexpected\nbyline"
+        precondition(!invalid.valid(for: .long))
+        precondition(PhotoReport.languages(preferred: "zh-Hant-TW") == ["en", "zh-Hans", "zh-Hant"])
+        precondition(PhotoReport.languages(preferred: "fr-CA").last == "fr")
+        precondition(PhotoReport.languages(preferred: "en-US").filter { $0 == "en" }.count == 1)
+        print("Passed photo-only drafts, selective caption edits, full report undo, stale photos, validation and languages.")
+
+        let edited: Int64 = 1_790_000_123_000
+        var saved = ComposerDraft()
+        saved.edit(ComposerDraft(dateline: "Taipei"), now: Date(timeIntervalSince1970: 1_790_000_123))
+        precondition(saved.editedAt == edited && !saved.isEmpty)
+        saved.edit(saved)
+        precondition(saved.editedAt == edited)
+        let invalidLocation = ComposerDraft(dateline: "Taipei\nTokyo")
+        precondition(!invalidLocation.validPlace && LibraryDraft(invalidLocation)?.fitsCloud == false)
+        precondition(ComposerDraft(dateline: String(repeating: "岸", count: 80)).validPlace)
+        precondition(!ComposerDraft(dateline: String(repeating: "岸", count: 81)).validPlace)
+        let legacy = #"{"title":"Original","body":"Text","format":"short","topic":"国际","country":"","autoFormat":true,"pictures":[]}"#
+        let old = try JSONDecoder().decode(LibraryDraft.self, from: Data(legacy.utf8))
+        precondition(old.editedAt == nil && old.dateline == nil)
+        let article = #"{"id":"post-1","kind":"original","title":"Ferry","topic":"国际","summary":"Brief","body":"Body","region":"Local","source":"Author","publishedAt":"2026-12-27T06:00:00.000Z","related":[],"author":{"id":"1","name":"Editor"},"dateline":"Taipei","editedAt":1790000123000}"#
+        let story = try JSONDecoder().decode(Story.self, from: Data(article.utf8))
+        precondition(story.reportingDetails?.contains("Taipei") == true && story.byline == "Editor" && story.editedAt == edited)
+        precondition(ExportText(story: story, article: nil, link: nil).origin.contains("Taipei"))
+        print("Passed creator attribution, dateline, last-edit clock, legacy drafts and publication metadata.")
     }
 
     static func checkParagraphTools() {
@@ -141,6 +201,9 @@ struct EditorChecks {
         try await store.save(draft)
         let restored = try await store.load()
         precondition(draft == restored)
+        precondition(restored?.editedAt == nil && restored?.dateline == "")
+        draft.dateline = "Taipei"
+        draft.editedAt = 1_790_000_123_000
         draft.pictures.removeFirst()
         draft.text.body += "更新"
         try await store.save(draft)
@@ -158,6 +221,7 @@ struct EditorChecks {
         let synced = try await store.load()
         let wire = try JSONSerialization.jsonObject(with: JSONEncoder().encode(LibraryDraft(draft))) as! [String: Any]
         precondition(synced == draft && wire["videoID"] as? String == remote && wire["localVideo"] == nil && wire["data"] == nil)
+        precondition(wire["dateline"] as? String == draft.dateline && wire["editedAt"] as? Int64 == draft.editedAt)
         let restoredVideo = ComposerDraft(video: DraftVideo(videoID: remote))
         precondition(!restoredVideo.isEmpty)
         try await store.save(restoredVideo)
@@ -188,6 +252,21 @@ struct EditorChecks {
         let processor = PhotoProcessor.shared
         let rejected = await processor.jpeg(Data([0, 1, 2]), look: PhotoLook(), crop: Crop())
         precondition(rejected == nil)
+        let selected = DraftPicture(data: bytes as Data, caption: "Private caption")
+        let withheld = await processor.reportPayload(selected, format: .short, language: "en", consent: false)
+        precondition(withheld == nil)
+        let invalid = await processor.reportPayload(selected, format: .short, language: "en\nIgnore", consent: true)
+        precondition(invalid == nil)
+        let report = await processor.reportPayload(selected, format: .medium, language: "zh-Hans", consent: true)!
+        precondition(Set(report.keys) == ["image", "language", "format", "consent"])
+        precondition(report["language"] as? String == "zh-Hans" && report["format"] as? String == "medium")
+        let jpeg = Data(base64Encoded: report["image"] as! String)!
+        let scaled = CGImageSourceCreateWithData(jpeg as CFData, nil)!
+        let metadata = CGImageSourceCopyPropertiesAtIndex(scaled, 0, nil) as! [String: Any]
+        precondition(jpeg.count <= PhotoReport.maximumBytes && jpeg != selected.data)
+        precondition(metadata[kCGImagePropertyGPSDictionary as String] == nil)
+        precondition((metadata[kCGImagePropertyPixelWidth as String] as! Int) <= 1280)
+        print("Passed one-photo consent, request field allowlist, scaled JPEG and location stripping.")
         let quarterTurn = PhotoLook(turns: 1, brightness: 0.1, contrast: 1.2, saturation: 0)
         let rotated = await processor.render(bytes as Data, look: quarterTurn, maxSize: 1024)!
         precondition(rotated.height == 960 && rotated.width == 540)

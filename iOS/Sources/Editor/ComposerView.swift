@@ -5,12 +5,12 @@ struct ComposerView: View {
     let draftOnly: Bool
     let storage: DraftStorage
     let onRequestVerification: () -> Void
-    let onPublish: (String, String, String, NewsFormat, [DraftPicture], String, DraftVideo?) async throws -> Void
+    let onPublish: (String, String, String, NewsFormat, [DraftPicture], String, DraftVideo?, String, Int64?) async throws -> Void
 
     init(
         canPublish: Bool = true, draftOnly: Bool = false, storage: DraftStorage = .local,
         onRequestVerification: @escaping () -> Void = {},
-        onPublish: @escaping (String, String, String, NewsFormat, [DraftPicture], String, DraftVideo?) async throws -> Void
+        onPublish: @escaping (String, String, String, NewsFormat, [DraftPicture], String, DraftVideo?, String, Int64?) async throws -> Void
     ) {
         self.canPublish = canPublish
         self.draftOnly = draftOnly
@@ -30,7 +30,7 @@ struct ComposerView: View {
     @State private var draft = ComposerDraft()
     @State private var lastSaved: ComposerDraft? = ComposerDraft()
     @State private var saveNumber = 0
-    @State private var history: [(before: Manuscript, after: Manuscript)] = []
+    @State private var history: [ToolEdit] = []
     @State private var loaded = false
     @State private var finishing = false
     @State private var preview = false
@@ -41,14 +41,23 @@ struct ComposerView: View {
     @State private var notice: String?
     @FocusState private var focus: Field?
 
-    private enum Field { case title, story }
+    private enum Field { case title, story, place }
     private enum WritingSheet: String, Identifiable {
-        case proofread, translate, replace, format, gemma
+        case proofread, translate, replace, format, gemma, photo
         var id: String { rawValue }
     }
     private let accent = Color(red: 219 / 255, green: 55 / 255, blue: 45 / 255)
     private var editorBusy: Bool {
         focus != nil || preview || finishing || tool != nil || showHistory || editingPhoto || importingVideo || confirmClear || draft != lastSaved
+    }
+    /// Only user edits go through this binding. Reads from disk and remote
+    /// replacements use the original timestamp instead of marking an edit.
+    private var edits: Binding<ComposerDraft> {
+        Binding(get: { draft }, set: { draft.edit($0) })
+    }
+    private var canUndo: Bool { history.last?.matches(draft, undo: true) == true }
+    private var photoAvailable: Bool {
+        !draftOnly && store.syncKey != nil && store.online == true && store.library?.photoEditorEnabled == true
     }
     private var containsText: Bool { !draft.text.isEmpty }
 
@@ -60,10 +69,25 @@ struct ComposerView: View {
                     Divider()
                     writingFields
                     Divider()
-                    StoryCountryPicker(country: $draft.country, label: "Story location", unset: "Global or unknown")
-                    DraftPhotos(pictures: $draft.pictures, editing: $editingPhoto)
+                    reportingDetails
+                    Divider()
+                    DraftPhotos(pictures: edits.pictures, editing: $editingPhoto)
+                    if !draft.pictures.isEmpty {
+                        if photoAvailable {
+                            Button { showTool(.photo) } label: {
+                                Label("AI report", systemImage: "sparkles")
+                                    .frame(maxWidth: .infinity)
+                            }
+                            .buttonStyle(.bordered)
+                            .accessibilityHint("Choose one photo to draft a caption, headline and story.")
+                            .accessibilityIdentifier("composer.photoReport")
+                        } else {
+                            Label("AI report is unavailable. You can still edit your photos and captions.",
+                                  systemImage: "photo").font(.footnote).foregroundStyle(.secondary)
+                        }
+                    }
                     PublicationAccess()
-                    DraftVideoPicker(video: $draft.video, importing: $importingVideo, canPublish: canPublish && store.api.consent.granted)
+                    DraftVideoPicker(video: edits.video, importing: $importingVideo, canPublish: canPublish && store.api.consent.granted)
                     if canPublish && !store.api.consent.granted && draft.video != nil {
                         Label("This video stays on your phone until you agree to the publishing terms.", systemImage: "lock")
                             .font(.footnote).foregroundStyle(.secondary)
@@ -76,7 +100,7 @@ struct ComposerView: View {
                     Label("Text and photos must pass a safety check before publication.",systemImage:"shield")
                         .font(.footnote).foregroundStyle(.secondary)
                     if store.library?.draftTooLarge == true {
-                        Label("This draft is saved on this phone. Shorten the text or photo captions to sync it.", systemImage: "icloud.slash")
+                        Label("This draft is saved on this phone. Check the text, location and captions to sync it.", systemImage: "icloud.slash")
                             .font(.footnote).foregroundStyle(.secondary)
                     }
                     if draftOnly {
@@ -115,6 +139,8 @@ struct ComposerView: View {
                 case .format: ParagraphSheet(text: draft.text, format: draft.format, apply: updateText)
                 case .gemma:
                     GemmaSheet(text: draft.text.trimmed, format: draft.format, apply: updateText)
+                case .photo:
+                    PhotoReportSheet(draft: $draft, remoteChange: observedChange, apply: applyEdit)
                 }
             }.tint(accent)
         }
@@ -211,13 +237,13 @@ struct ComposerView: View {
             Menu {
                 Button(action: undoToolEdit) {
                     Label("Undo last tool edit", systemImage: "arrow.uturn.backward")
-                }.disabled(history.last?.after != draft.text)
+                }.disabled(!canUndo)
                 Button {
                     showTool(.replace)
                 } label: {
                     Label("Find and replace", systemImage: "text.magnifyingglass")
                 }.disabled(!containsText)
-                Toggle("Autoformat on preview and publish", isOn: $draft.autoFormat)
+                Toggle("Autoformat on preview and publish", isOn: edits.autoFormat)
                 if store.library != nil {
                     Button {
                         focus = nil
@@ -250,7 +276,7 @@ struct ComposerView: View {
                 Text("Story format").font(.headline)
                 Spacer()
                 Menu {
-                    Picker("Story topic", selection: $draft.topic) {
+                    Picker("Story topic", selection: edits.topic) {
                         ForEach(newsTopics, id: \.self) { topic in Text(topicName(topic)).tag(topic) }
                     }
                 } label: {
@@ -265,7 +291,7 @@ struct ComposerView: View {
                 ForEach(NewsFormat.allCases) { format in
                     let selected = draft.format == format
                     Button {
-                        draft.format = format
+                        edits.format.wrappedValue = format
                     } label: {
                         VStack(alignment: .leading, spacing: 10) {
                             HStack {
@@ -304,25 +330,25 @@ struct ComposerView: View {
     private var writingFields: some View {
         let final = draft.finalText
         return VStack(alignment: .leading, spacing: 12) {
-            if history.last?.after == draft.text {
+            if canUndo {
                 Button("Undo last tool edit", systemImage: "arrow.uturn.backward", action: undoToolEdit)
                     .font(.subheadline).accessibilityIdentifier("composer.undo")
             }
             wordCounter("Headline", count: final.title.count, limit: ComposerDraft.maximumTitle)
-            TextField("Write a headline", text: $draft.text.title, axis: .vertical)
+            TextField("Write a headline", text: edits.text.title, axis: .vertical)
                 .font(.system(.title2, design: draft.format == .long ? .serif : .default, weight: .bold))
                 .lineLimit(1...4)
                 .focused($focus, equals: .title)
                 .accessibilityIdentifier("composer.title")
                 .onChange(of: draft.text.title) {
                     if draft.text.title.contains(where: \.isNewline) {
-                        draft.text.title = draft.text.title.split(whereSeparator: \.isNewline).joined(separator: " ")
+                        edits.text.title.wrappedValue = draft.text.title.split(whereSeparator: \.isNewline).joined(separator: " ")
                         focus = .story
                     }
                 }
             Divider().padding(.vertical, 4)
             wordCounter("Story", count: final.body.count, limit: draft.format.limit)
-            TextField(bodyHint, text: $draft.text.body, axis: .vertical)
+            TextField(bodyHint, text: edits.text.body, axis: .vertical)
                 .font(.system(.body, design: draft.format == .long ? .serif : .default))
                 .lineLimit(6...36)
                 .lineSpacing(6)
@@ -351,6 +377,28 @@ struct ComposerView: View {
                 .font(.caption.monospacedDigit())
                 .foregroundStyle(count > limit ? accent : Color.secondary)
         }.foregroundStyle(.secondary)
+    }
+
+    private var reportingDetails: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Text("Reporting details").font(.headline)
+            ReportByline(draft: draft)
+            StoryCountryPicker(country: edits.country, label: "Story country", unset: "Global or unknown")
+            HStack {
+                Image(systemName: "mappin").foregroundStyle(.secondary)
+                TextField("Reporting location (optional)", text: edits.dateline)
+                    .focused($focus, equals: .place)
+                    .textInputAutocapitalization(.words)
+                    .accessibilityIdentifier("composer.location")
+                Text("\(draft.dateline.count)/\(ComposerDraft.maximumDateline)").font(.caption.monospacedDigit())
+                    .foregroundStyle(draft.validPlace ? Color.secondary : accent)
+            }
+            Text("Use a city or district. This location appears with your byline when published.")
+                .font(.footnote).foregroundStyle(.secondary)
+            if !draft.validPlace {
+                Text("Use one line of up to 80 characters.").font(.footnote).foregroundStyle(accent)
+            }
+        }
     }
 
     private var verification: some View {
@@ -415,15 +463,20 @@ struct ComposerView: View {
     }
 
     private func undoToolEdit() {
-        guard history.last?.after == draft.text, let previous = history.popLast() else { return }
-        draft.text = previous.before
+        guard canUndo, let previous = history.popLast() else { return }
+        previous.apply(to: &draft, undo: true)
     }
 
     private func updateText(_ value: Manuscript) {
         guard value != draft.text else { return }
-        history.append((before: draft.text, after: value))
+        applyEdit(ToolEdit(text: draft.text, replacement: value))
+    }
+
+    private func applyEdit(_ edit: ToolEdit) {
+        guard edit.matches(draft, undo: false) else { return }
+        history.append(edit)
         if history.count > 20 { history.removeFirst() }
-        draft.text = value
+        edit.apply(to: &draft)
     }
 
     private var saveStatus: String {
@@ -486,7 +539,8 @@ struct ComposerView: View {
         do {
             await persist()
             guard draft == lastSaved else { finishing = false; return }
-            try await onPublish(final.title, final.body, draft.topic, draft.format, draft.pictures, draft.country, draft.video)
+            try await onPublish(final.title, final.body, draft.topic, draft.format, draft.pictures, draft.country, draft.video,
+                                draft.place, draft.editedAt)
             do {
                 if let library = store.library {
                     try await library.save(ComposerDraft(), base: draftBase)

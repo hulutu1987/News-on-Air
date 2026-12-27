@@ -24,7 +24,7 @@ function checkPNG(bytes) {
 
 // Never persist the original upload. Strip optional metadata from the transformed
 // JPEG too, including EXIF location, embedded previews, XMP, comments and trailers.
-function sanitizedJPEG(bytes, side) {
+export function sanitizedJPEG(bytes, side) {
   const verify = valid => { if (!valid) throw unavailable() }
   verify(bytes[0] === 255 && bytes[1] === 216)
   const segments = [bytes.subarray(0, 2)]

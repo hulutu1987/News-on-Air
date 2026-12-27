@@ -49,11 +49,16 @@ internal data class EditorialDraft(
     val format: StoryTemplate = StoryTemplate.Brief,
     val photos: List<EditorPhoto> = listOf(),
     val autoFormat: Boolean = true,
-    val video: DraftVideo? = null
+    val video: DraftVideo? = null,
+    val dateline: String = "",
+    val editedAt: Long? = null
 ) {
     val finalText get() = if (autoFormat) text.formatted() else text.trimmed()
-    val empty get() = text.blank && photos.isEmpty() && video == null
+    val empty get() = text.blank && photos.isEmpty() && video == null && dateline.isBlank()
     val needsUpload get() = video != null && video.remote == null
+
+    // Called only for changes made in the editor, never on load or cloud sync.
+    fun timestamped(at: Long = System.currentTimeMillis()) = copy(editedAt = at.takeUnless { empty })
 
     fun issue(): String? {
         val story = finalText
@@ -64,6 +69,7 @@ internal data class EditorialDraft(
             story.title.editorCount() > 120 -> "Keep the headline within 120 characters."
             story.body.isEmpty() -> "Add your story."
             story.body.editorCount() > format.limit -> "Your story exceeds the " + format.limit + "-character limit. Shorten it or choose a longer format."
+            !dateline.validDateline() -> "Use one line of up to 80 characters for the location."
             topic !in topics -> "Choose a topic."
             photos.size > 4 -> "Use up to 4 photos."
             photos.any { it.caption.editorCount() > 150 } -> "Keep photo captions within 150 characters."
@@ -82,6 +88,7 @@ internal data class EditorialDraft(
         return JSONObject().put("format", format.code).put("country", country).put("topic", topic)
             .put("title", content.title).put("body", content.body).put("pictures", pictures)
             .put("videoID", video?.remote)
+            .putReportDetails(dateline.trim(), editedAt)
     }
 }
 
@@ -116,7 +123,7 @@ internal class EditorStorage(context: Context, service: String) {
             EditorText(json.getString("title"), json.getString("body")),
             json.getString("topic"), json.optString("country"),
             StoryTemplate.entries.first { it.code == json.getString("format") },
-            pics, json.optBoolean("autoFormat", true), video
+            pics, json.optBoolean("autoFormat", true), video, json.str("dateline"), json.editTimestamp()
         ), json.str("changeID").takeIf { it.isNotBlank() })
     }
 
@@ -141,6 +148,7 @@ internal class EditorStorage(context: Context, service: String) {
             val json = JSONObject().put("title", draft.text.title).put("body", draft.text.body)
                 .put("country", draft.country).put("topic", draft.topic).put("format", draft.format.code)
                 .put("autoFormat", draft.autoFormat).put("photos", refs).put("changeID", changeID)
+                .putReportDetails(draft.dateline, draft.editedAt)
             draft.video?.let { clip ->
                 val local = clip.bytes
                 if (local != null) {

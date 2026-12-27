@@ -17,6 +17,13 @@ The headline limit is 120 characters. Limits count Unicode grapheme clusters aft
 - **AI proofread** checks spelling with on-device Foundation Models where available. English drafts can also use the system English spell checker. A local English and Chinese dictionary checks common mistakes even when the AI model is unavailable. Review and select each correction before applying it. The tool cannot verify facts.
 - **Translate** uses Apple Translation. It defaults to English for source text in other languages. For English drafts it suggests another supported language from the device preferences or Simplified Chinese. You can choose from 11 target languages, compare versions, copy the translation or use it in your draft. Some languages require a download. Neither language tool requires a third-party key.
 
+## Draft a report from a photo
+
+1. Choose **Brief**, **Report** or **Feature**. Add a photo you have permission to use. When the service enables photo suggestions, select **AI report** below the photos. You can start with a blank headline and story.
+2. Select one photo and choose the language. English is the default. Simplified Chinese, Traditional Chinese and your device language are also available. **Send photo to Gemma** authorizes one request for safety review and drafting through Cloudflare Workers AI. The model receives a re-rendered JPEG without original GPS metadata, the template and the language. Private draft sync is a separate operation.
+3. Check the scene, edit the caption, headline and supporting paragraphs, and verify the details independently. **Use caption** keeps the existing story. **Use report** applies all three fields. Confirm any replacement or tap **Discard**. **Undo last tool edit** restores the original wording and caption together.
+4. Under **Reporting details**, enter a city or district if appropriate. This optional location appears publicly alongside the verified byline and the last edit time. The app uses the signed-in profile and records edits automatically. Check the preview before publishing.
+
 ## Local checks
 
 On Apple Silicon with Xcode installed, run this command from the iOS directory.
@@ -25,6 +32,6 @@ On Apple Silicon with Xcode installed, run this command from the iOS directory.
 ./EditorChecks/check.sh
 ```
 
-The script uses /Applications/Xcode.app by default. Set DEVELOPER_DIR to use a different installation. It type-checks the editor in Swift 5 mode with an iOS 18 device target and runs macOS logic tests in a temporary directory. The tests use synthetic text and images. They cover English and Chinese formatting, Unicode limits, control characters, caption length, selective corrections, protected social handles and links, draft storage, photo cleanup, rotation, cropping, JPEG export and GPS removal.
+The script uses /Applications/Xcode.app by default. Set DEVELOPER_DIR to use a different installation. It type-checks the editor in Swift 5 mode with an iOS 18 device target and runs macOS logic tests in a temporary directory. The tests use synthetic text and images. They check consent, photo payload limits, report and caption undo, stale image handling, bylines, location, timestamps and compatibility with older drafts. They cover English and Chinese formatting, Unicode limits, control characters, caption length, selective corrections, protected social handles and links, draft storage, photo cleanup, rotation, cropping, JPEG export and GPS removal.
 
 Verify model suggestions, the system spelling dictionary and translation packs on a supported device.

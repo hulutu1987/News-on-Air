@@ -29,6 +29,7 @@ struct ComposerPreview: View {
                             .font(.system(size: 28, weight: .bold, design: draft.format == .long ? .serif : .default))
                             .lineSpacing(5)
                     }
+                    ReportByline(draft: draft, includePlace: true)
                     Text(
                         final.body.count == 1
                             ? "Original story  ·  1 character" : "Original story  ·  \(final.body.count) characters"
@@ -137,5 +138,24 @@ struct ComposerPreview: View {
                 .disabled(busy || (canPublish && (draft.validationMessage != nil || !store.api.consent.granted)))
             }.padding(.horizontal, 20).padding(.bottom, 8).frame(maxWidth: 720)
         }.background(.regularMaterial)
+    }
+}
+
+struct ReportByline: View {
+    @Environment(NewsStore.self) private var store
+    let draft: ComposerDraft
+    var includePlace = false
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Label(store.me.name.map { "By " + $0 } ?? "Your verified name will appear here",
+                  systemImage: "person.crop.circle").font(.subheadline.weight(.semibold))
+            if includePlace && !draft.place.isEmpty {
+                Label(draft.place, systemImage: "mappin").font(.subheadline)
+            }
+            if let stamp = NewsDate.editStamp(draft.editedAt) {
+                Label(stamp, systemImage: "clock").foregroundStyle(.secondary).font(.caption.monospacedDigit())
+            }
+        }
     }
 }

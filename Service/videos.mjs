@@ -103,8 +103,8 @@ function pending(db,id){
   return row
 }
 export function inspectSubmission(db,id){
-  const row=pending(db,id),{body,title,topic,captions}=JSON.parse(row.submission)
-  return {body,title,topic,captions,duration:row.duration,data:get(db,id,0).toString('base64')}
+  const row=pending(db,id),{body,title,topic,captions,dateline,editedAt}=JSON.parse(row.submission)
+  return {body,title,topic,captions,...(dateline&&{dateline}),...(editedAt&&{editedAt}),duration:row.duration,data:get(db,id,0).toString('base64')}
 }
 export function reviewVideo(store,id,approve){
   const db=store.db,row=pending(db,id)

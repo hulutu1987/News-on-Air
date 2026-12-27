@@ -982,7 +982,7 @@ final class NewsStore {
 
     func publish(
         _ title: String, _ body: String, _ topic: String, _ format: NewsFormat, _ pictures: [DraftPicture],
-        _ country: String, _ video: DraftVideo?
+        _ country: String, _ video: DraftVideo?, _ dateline: String = "", _ editedAt: Int64? = nil
     )
         async throws
     {
@@ -992,6 +992,8 @@ final class NewsStore {
             "title": title, "body": body, "topic": topic,
             "format": format.rawValue, "pictures": images, "country": country,
         ]
+        if !dateline.isEmpty { payload["dateline"] = dateline }
+        if let editedAt { payload["editedAt"] = editedAt }
         let client = api, reader = me.id
         if let video {
             struct Submission: Decodable { let id: String; let pendingVideo: Bool }

@@ -81,6 +81,13 @@ export function render(ctx,story){
   const alt=imageCredit?title:'News on Air'
   const publication=new Date(story.publishedAt)
   const published=publication.toLocaleString(zh?'zh-CN':'en-GB',{year:'numeric',month:'short',day:'numeric',hour:'2-digit',minute:'2-digit',hourCycle:'h23',timeZone:'UTC'})+' UTC'
+  const edit=author&&Number.isSafeInteger(story.editedAt)&&story.editedAt>0&&story.editedAt<=publication.getTime()?
+    new Date(story.editedAt):null
+  const details=author&&[
+    story.dateline&&(zh?'报道地点 ':'Reporting location ')+'<bdi>'+html(story.dateline)+'</bdi>',
+    edit&&(zh?'设备记录的编辑时间 ':'Edited on device ')+'<time datetime="'+edit.toISOString()+'">'+
+      edit.toISOString().slice(0,16).replace('T',' ')+' UTC</time>'
+  ].filter(Boolean).join(' · ')
   const attribution=author||source
   const description=Array.from(attribution+' · '+(correction?.note||summary||title)).slice(0,230).join('')
   const category=story.kind==='wire'?(zh?'24 小时快讯':'24h Live'):(zh?story.topic:topicSlugs[story.topic])||'News on Air'
@@ -115,6 +122,7 @@ export function render(ctx,story){
 <article><div class="kicker">${html(category)}</div>
 <h1 lang="${lang}" dir="auto">${html(title)}</h1>
 <div class="meta"><b dir="auto">${html(attribution)}</b><time datetime="${publication.toISOString()}">${html(published)}</time></div>
+${details?`<div class="byline">${details}</div>`:''}
 ${credit.length?`<div class="byline">${html(credit.join(' · '))}</div>`:''}
 ${correction?`<aside>${html(correction.note)} ${evidence?`<a href="${html(evidence.href)}" rel="noopener noreferrer">${zh?'查看依据':'View source'}</a>`:''}</aside>`:''}
 ${license}

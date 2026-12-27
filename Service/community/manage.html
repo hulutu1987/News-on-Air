@@ -385,6 +385,8 @@ video { width:100%; max-height:45vh; background:#111; border-radius:12px }
     }
     if (kind === 'reports' && item.reason) detail.append(node('p',item.reason,'copy'))
     if (clip) {
+      if (clip.dateline) detail.append(node('p',clip.dateline,'byline'))
+      if (clip.editedAt) detail.append(node('p','Edited ' + new Date(clip.editedAt).toLocaleString(),'note'))
       detail.append(node('p',clip.body,'copy'))
       for (const caption of clip.captions) if (caption) detail.append(node('p',caption,'copy'))
       const player = node('video')

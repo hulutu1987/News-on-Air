@@ -177,6 +177,14 @@ struct Story: Codable, Identifiable {
     }
     let related: [Reference]
     let author, forwardedBy, submittedBy: Publisher?
+    var dateline: String?
+    var editedAt: Int64?
+    var reportingDetails: String? {
+        guard author != nil else { return nil }
+        let place = dateline?.trimmingCharacters(in: .whitespacesAndNewlines)
+        let pieces = [place, NewsDate.editStamp(editedAt)].compactMap { $0 }.filter { !$0.isEmpty }
+        return pieces.isEmpty ? nil : pieces.joined(separator: "  ·  ")
+    }
     let originalID: String?
     var review: SourceReview?
     var oversight: Oversight?
@@ -258,6 +266,12 @@ struct Story: Codable, Identifiable {
 }
 
 enum NewsDate {
+    static func editStamp(_ milliseconds: Int64?) -> String? {
+        guard let milliseconds, milliseconds > 0, milliseconds < 253_402_300_800_000 else { return nil }
+        let date = Date(timeIntervalSince1970: Double(milliseconds) / 1_000)
+        return "Edited " + date.formatted(date: .abbreviated, time: .shortened)
+    }
+
     static let full: ISO8601DateFormatter = {
         let f = ISO8601DateFormatter()
         f.formatOptions = [.withInternetDateTime, .withFractionalSeconds]

@@ -48,6 +48,7 @@ internal fun EditorialDraft.libraryDocument(): JSONObject? {
     return JSONObject().put("title", text.title).put("body", text.body).put("topic", topic)
         .put("format", format.code).put("country", country).put("autoFormat", autoFormat)
         .put("videoID", video?.remote)
+        .putReportDetails(dateline, editedAt)
         .put("pictures", JSONArray(photos.map {
             JSONObject().put("hash", it.jpeg.libraryHash()).put("caption", it.caption)
         }))
@@ -69,13 +70,15 @@ internal suspend fun JSONObject?.toEditorialDraft(load: suspend (String) -> Byte
     }
     return EditorialDraft(EditorText(getString("title"), getString("body")), getString("topic"),
         getString("country"), StoryTemplate.entries.first { it.code == getString("format") },
-        photos, getBoolean("autoFormat"), if (isNull("videoID")) null else DraftVideo(getString("videoID")))
+        photos, getBoolean("autoFormat"), if (isNull("videoID")) null else DraftVideo(getString("videoID")),
+        str("dateline"), editTimestamp())
 }
 
 // JSONObject order differs across clients. Compare the wire fields, never local photo UUIDs.
 internal fun JSONObject?.sameDraft(other: JSONObject?): Boolean {
     if (this == null || other == null) return this == other
     if (listOf("title","body","country","topic","format","autoFormat").any { opt(it) != other.opt(it) }) return false
+    if (str("dateline") != other.str("dateline") || editTimestamp() != other.editTimestamp()) return false
     fun pictures(obj: JSONObject) = obj.optJSONArray("pictures").objects().map { it.str("hash") to it.str("caption") }
     return str("videoID") == other.str("videoID") && pictures(this) == pictures(other)
 }

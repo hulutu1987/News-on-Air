@@ -198,6 +198,10 @@ struct Origin: View {
                           systemImage: "person.text.rectangle")
                 }
             }
+            if detailed, let metadata = story.reportingDetails {
+                Text(metadata).font(.caption.monospacedDigit())
+                    .accessibilityIdentifier("story.reportingDetails")
+            }
             Text(detailed ? "Published " + NewsDate.stamp(story.publishedAt, detailed: true) : story.time)
                 .font(.caption.monospacedDigit()).accessibilityIdentifier("published.\(story.id)")
             if detailed, let contributor = story.submittedBy, contributor.id != story.forwardedBy?.id {

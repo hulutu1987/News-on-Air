@@ -204,6 +204,8 @@ class NewsVM(private val app:Application):AndroidViewModel(app) {
     private val localDismissalsKey get() = "dismissed-" + storageKey.keyDigest()
     internal var dismissedIDs by mutableStateOf(emptySet<String>())
         private set
+    internal var photoEditorEnabled by mutableStateOf(false)
+        private set
     internal var gemmaEditorEnabled by mutableStateOf(false)
         private set
 
@@ -257,11 +259,13 @@ class NewsVM(private val app:Application):AndroidViewModel(app) {
         library=if(hostedAccount) LibrarySync(app,viewModelScope,service,base,storageKey,
             bookmarks,oldTopics,oldSettings,::applyLibrary) else null
         dismissedIDs = library?.dismissedIDs ?: prefs.getStringSet(localDismissalsKey, null).orEmpty()
+        photoEditorEnabled = false
         gemmaEditorEnabled = false
     }
     private fun applyLibrary(snapshot:JSONObject) {
         val edit=prefs.edit()
         val settings=snapshot.getJSONObject("settings")
+        photoEditorEnabled = snapshot.opt("photoEditorEnabled") == true
         gemmaEditorEnabled = snapshot.opt("gemmaEditorEnabled") == true
         library?.let { dismissedIDs = it.dismissedIDs }
         val personalization = snapshot.accountPersonalization()

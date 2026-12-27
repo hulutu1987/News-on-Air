@@ -26,6 +26,7 @@ struct ExportText {
         byline = alternate?.source ?? primary
         origin = (story.byline == primary ? primary : primary + " · " + story.byline)
             + "  ·  " + NewsDate.stamp(story.publishedAt, detailed: true)
+            + (story.reportingDetails.map { "  ·  " + $0 } ?? "")
         correction = story.editorialCorrection?.note
         var body = [String](), sources = [String]()
         if let repost = story.forwardedBy { sources.append("Reposted by " + repost.name) }

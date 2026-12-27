@@ -21,9 +21,9 @@ const unavailable=()=>new RequestError(503,'Safety review could not be completed
 
 // Run the same language and image checks for anonymous comments, account photos,
 // personal stories, link previews and the fields displayed in publisher cards.
-function invoke(program,args,input) {
+function invoke(program,args,input,timeout=20_000) {
   return new Promise((resolve,reject)=>{
-    const child=execFile(program,args,{timeout:20000,maxBuffer:1_000_000,env:{PATH:'/usr/bin:/bin',HOME:process.env.HOME}},(err,out)=>{
+    const child=execFile(program,args,{timeout,maxBuffer:1_000_000,env:{PATH:'/usr/bin:/bin',HOME:process.env.HOME}},(err,out)=>{
       if(err) return reject(unavailable())
       try { resolve(JSON.parse(out)) } catch { reject(unavailable()) }
     })
@@ -53,7 +53,9 @@ async function screenPhoto(jpeg) {
   if(!Buffer.isBuffer(jpeg)||!jpeg.length||jpeg.length>12*1024*1024) throw denied()
   const pixels=await sharp(jpeg,{limitInputPixels:24_000_000}).resize(224,224,{fit:'fill'}).removeAlpha().toColourspace('srgb').raw().toBuffer()
   const [vision, content]=await Promise.all([
-    invoke(binary,['photo'],jpeg),invoke(process.execPath,[mobile],pixels)
+    // Cold macOS Vision OCR can take over 20 s on a busy host. Keep this local
+    // deadline bounded and reject the image if either screening process fails.
+    invoke(binary,['photo'],jpeg,40_000),invoke(process.execPath,[mobile],pixels)
   ])
   if(!Array.isArray(vision.labels)||typeof vision.hasHuman!=='boolean'||!Array.isArray(vision.words)||content.scores?.length!==5) throw unavailable()
   const [,explicitDrawing,,explicitPhoto,suggestive]=content.scores

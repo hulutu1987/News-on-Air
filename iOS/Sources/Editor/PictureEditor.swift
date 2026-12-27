@@ -276,7 +276,7 @@ struct DraftPhotos: View {
     }
 }
 
-private struct DraftThumbnail: View {
+struct DraftThumbnail: View {
     let picture: DraftPicture
     @State private var image: CGImage?
 

@@ -14,9 +14,9 @@ export function check(condition, message, status = 400) {
   if (!condition) throw new RequestError(status, message);
 }
 
-export function field(raw, name, max, { multiline = false, optional = false } = {}) {
+export function field(raw, name, max, { multiline = false, optional = false, trim = true } = {}) {
   check(typeof raw === 'string' && raw.isWellFormed() && raw.length < max * 64 + 1000, `Check the ${name}.`);
-  const value = raw.trim();
+  const value = trim ? raw.trim() : raw;
   check((optional || value.length) && !/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F\u202A-\u202E\u2066-\u2069]/u.test(value)
     && (multiline || !/[\r\n\t\u2028\u2029]/u.test(value)), `Check the ${name}.`);
   let count = 0;
@@ -32,6 +32,25 @@ export function decodePhoto(data) {
     (buffer[0] === 0xff && buffer[1] === 0xd8 || buffer[0] === 0x89 && buffer[1] === 0x50),
     'Use JPEG or PNG images.');
   return buffer;
+}
+
+// A dateline is a location supplied by the reporter. It is never inferred
+// from the phone, EXIF or the account country. The verified byline and the
+// server publication clock are independent of these optional draft fields.
+export function editorialDetails({dateline, editedAt}, draft = false) {
+  const details = {};
+  if (dateline != null) {
+    const clean = field(dateline, 'reporting location', 80, { optional: true, trim: false }).trim();
+    check(!/\u0085/u.test(dateline), 'Keep the reporting location on one line.');
+    if (clean) details.dateline = draft ? dateline : clean;
+  }
+  if (editedAt != null) {
+    const now = Date.now();
+    check(Number.isSafeInteger(editedAt) && editedAt >= Date.UTC(2000, 0, 1) && editedAt <= now + 300_000,
+      'Check your device clock before saving.');
+    details.editedAt = draft ? editedAt : Math.min(editedAt, now);
+  }
+  return details;
 }
 
 // The platform supplies an image decoder. Keep all other submission checks identical.
@@ -50,7 +69,9 @@ export function formInputs(photo) {
     return { name, contact, jpeg: await photo(avatar, true) };
   }
 
-  async function storyInput({ title, body, topic, format, pictures = [] }) {
+  async function storyInput(input) {
+    let { title, body, topic, format, pictures = [] } = input;
+    const details = editorialDetails(input);
     check(topics.has(topic) && formats.has(format), 'Choose a valid topic and story format.');
     title = field(title, 'title', 120);
     body = field(body, 'body', formats.get(format), { multiline: true });
@@ -61,7 +82,7 @@ export function formInputs(photo) {
       const caption = field(pic?.caption ?? '', 'caption', 150, { optional: true, multiline: true });
       images.push({ caption, jpeg: await photo(pic?.data) });
     }
-    return { title, body, topic, format, images };
+    return { title, body, topic, format, images, ...details };
   }
   return { profileInput, storyInput };
 }

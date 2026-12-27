@@ -139,6 +139,7 @@ struct ComposerDraft: Equatable {
     static let maximumPictures = 4
     static let maximumTitle = 120
     static let maximumCaption = 150
+    static let maximumDateline = 80
     var text = Manuscript()
     var topic = newsTopics.first ?? "社会"
     var format = NewsFormat.short
@@ -146,9 +147,25 @@ struct ComposerDraft: Equatable {
     var pictures: [DraftPicture] = []
     var autoFormat = true
     var video: DraftVideo?
+    var dateline = ""
+    var editedAt: Int64?
+
+    var place: String { dateline.trimmingCharacters(in: .whitespacesAndNewlines) }
+    var validPlace: Bool {
+        dateline.count <= Self.maximumDateline && !dateline.contains(where: { $0.isNewline || $0 == "\t" })
+            && dateline.range(of: #"[\x00-\x1F\x7F\u202A-\u202E\u2066-\u2069]"#, options: .regularExpression) == nil
+    }
+
+    /// Only a creator edit updates the timestamp. Opening, previewing, restoring
+    /// and syncing a draft must retain the saved date, including a missing date.
+    mutating func edit(_ updated: Self, now: Date = Date()) {
+        guard updated != self else { return }
+        self = updated
+        editedAt = isEmpty ? nil : Int64(now.timeIntervalSince1970 * 1_000)
+    }
 
     var finalText: Manuscript { autoFormat ? text.formatted : text.trimmed }
-    var isEmpty: Bool { text.isEmpty && pictures.isEmpty && video == nil }
+    var isEmpty: Bool { text.isEmpty && pictures.isEmpty && video == nil && place.isEmpty }
 
     var validationMessage: String? {
         let final = finalText
@@ -175,6 +192,7 @@ struct ComposerDraft: Equatable {
         }) {
             return "Remove hidden control characters from the headline, story or captions."
         }
+        if !validPlace { return "Use one line of up to 80 characters for the reporting location." }
         if !newsTopics.contains(topic) { return "Choose a topic." }
         return nil
     }
@@ -204,6 +222,8 @@ actor DraftStorage {
         let topic: String
         let format: NewsFormat
         let country: String?
+        let dateline: String?
+        let editedAt: Int64?
         let pictures: [FileReference]
         let autoFormat: Bool
         let localVideo: UUID?
@@ -232,7 +252,8 @@ actor DraftStorage {
         }
         return ComposerDraft(
             text: archive.text, topic: archive.topic, format: archive.format, country: archive.country ?? "",
-            pictures: pictures, autoFormat: archive.autoFormat, video: video)
+            pictures: pictures, autoFormat: archive.autoFormat, video: video,
+            dateline: archive.dateline ?? "", editedAt: archive.editedAt)
     }
 
     func save(_ draft: ComposerDraft) throws {
@@ -253,6 +274,7 @@ actor DraftStorage {
         }
         let archive = Archive(
             text: draft.text, topic: draft.topic, format: draft.format, country: draft.country,
+            dateline: draft.dateline, editedAt: draft.editedAt,
             pictures: draft.pictures.map { FileReference(id: $0.id, caption: $0.caption) },
             autoFormat: draft.autoFormat, localVideo: localVideo, videoID: draft.video?.videoID)
         try JSONEncoder().encode(archive).write(to: index, options: options)
@@ -270,5 +292,77 @@ extension DraftPicture {
         self.id = id
         self.data = data
         self.caption = caption
+    }
+}
+
+/// A proposal is temporary until explicitly accepted. No account or dateline
+/// fields are decoded from the model or sent to the image service.
+struct PhotoReport: Decodable, Equatable {
+    var caption: String
+    var title: String
+    var body: String
+
+    static let maximumBytes = 768 * 1_024
+
+    static func languages(preferred: String?) -> [String] {
+        var codes = ["en", "zh-Hans", "zh-Hant"]
+        guard let preferred else { return codes }
+        let locale = ReadingLanguage.target(preferred)
+        guard let code = locale.languageCode?.identifier,
+              code.range(of: #"^[a-z]{2,3}$"#, options: .regularExpression) != nil,
+              !["und", "zh", "en"].contains(code) else { return codes }
+        codes.append(code)
+        return codes
+    }
+
+    var manuscript: Manuscript { Manuscript(title: title, body: body).trimmed }
+    var cleanCaption: String { caption.trimmingCharacters(in: .whitespacesAndNewlines) }
+    var validCaption: Bool {
+        !cleanCaption.isEmpty && cleanCaption.count <= ComposerDraft.maximumCaption
+            && cleanCaption.range(of: #"[\x00-\x08\x0B\x0C\x0E-\x1F\x7F\u202A-\u202E\u2066-\u2069]"#,
+                                  options: .regularExpression) == nil
+    }
+
+    func valid(for format: NewsFormat) -> Bool {
+        validCaption && ComposerDraft(text: manuscript, format: format, autoFormat: false).validationMessage == nil
+    }
+}
+
+/// Lightweight undo stores only the changed words, never copies of media.
+struct ToolEdit {
+    let before: Manuscript
+    let after: Manuscript
+    private let caption: (id: UUID, before: String, after: String)?
+
+    init(text: Manuscript, replacement: Manuscript) {
+        before = text
+        after = replacement
+        caption = nil
+    }
+
+    init?(draft: ComposerDraft, report: PhotoReport, pictureID: UUID, captionOnly: Bool) {
+        guard let photo = draft.pictures.first(where: { $0.id == pictureID }),
+              report.validCaption, captionOnly || report.valid(for: draft.format) else { return nil }
+        before = draft.text
+        after = captionOnly ? before : report.manuscript
+        caption = (pictureID, photo.caption, report.cleanCaption)
+        if before == after && photo.caption == report.cleanCaption { return nil }
+    }
+
+    func matches(_ draft: ComposerDraft, undo: Bool) -> Bool {
+        guard draft.text == (undo ? after : before) else { return false }
+        guard let caption else { return true }
+        return draft.pictures.first { $0.id == caption.id }?.caption == (undo ? caption.after : caption.before)
+    }
+
+    func apply(to draft: inout ComposerDraft, undo: Bool = false) {
+        guard matches(draft, undo: undo) else { return }
+        var next = draft
+        next.text = undo ? before : after
+        if let caption, let index = next.pictures.firstIndex(where: { $0.id == caption.id }) {
+            let photo = next.pictures[index]
+            next.pictures[index] = DraftPicture(id: photo.id, data: photo.data, caption: undo ? caption.before : caption.after)
+        }
+        draft.edit(next)
     }
 }

@@ -47,7 +47,7 @@ async function review(env, item) {
   // Profile names are checked by sample() above and by the human identity reviewer.
   const profile = kind === 'creator' && !item.format && body === 'Profile photo' && images.length === 1
   const text = JSON.stringify(profile ? { body } : {
-    title, body, summary: summary !== body ? summary : undefined, handle,
+    title, body, dateline: item.dateline, summary: summary !== body ? summary : undefined, handle,
     captions: images.map(photo => photo.caption).filter(Boolean)
   })
   if (!images.length) return classify(env.AI, text)

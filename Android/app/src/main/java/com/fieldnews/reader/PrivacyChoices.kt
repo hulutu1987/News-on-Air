@@ -43,6 +43,8 @@ internal fun PrivacyChoices(vm: NewsVM, done: () -> Unit) {
             Text("Review permissions", color = Ocean)
         }
     }
+    if (vm.photoEditorEnabled) AccountSection("AI report",
+        "Each request needs your permission. A compressed copy of one selected photo, the story format and language go to Cloudflare Workers AI for a caption and draft. Draft sync and publication are separate.") {}
     AccountSection("Policies & help") {
         for ((label, path) in listOf(
             "Privacy policy" to "privacy",
