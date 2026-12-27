@@ -2,6 +2,7 @@ import SwiftUI
 
 struct StoryRatingPanel: View {
     let story: Story
+    let source: RatingSource
     @Environment(NewsStore.self) private var store
     @State private var pending: Int?
     @State private var error: String?
@@ -20,7 +21,14 @@ struct StoryRatingPanel: View {
                 Spacer()
                 if pending != nil { ProgressView().controlSize(.small) }
             }
-            Text("How useful was this report?").font(.subheadline).foregroundStyle(.secondary)
+            VStack(alignment: .leading, spacing: 5) {
+                if let publisher = source.publisher {
+                    Text(verbatim: source.loading ? "Waiting for the report…" : "Rating for · " + publisher)
+                        .font(.subheadline.weight(.semibold)).foregroundStyle(Color.ocean)
+                        .accessibilityIdentifier("rating.publisher")
+                }
+                Text("How useful was this report?").font(.subheadline).foregroundStyle(.secondary)
+            }
             Grid(horizontalSpacing: 8, verticalSpacing: 8) {
                 ForEach(0..<2) { row in
                     GridRow {
@@ -57,7 +65,7 @@ struct StoryRatingPanel: View {
             error = nil
             Task {
                 defer { pending = nil }
-                do { try await store.rate(story, score: score) }
+                do { try await store.rate(story, score: score, source: source) }
                 catch { self.error = "Couldn’t save your rating. Try again." }
             }
         } label: {
@@ -68,7 +76,7 @@ struct StoryRatingPanel: View {
                             in: RoundedRectangle(cornerRadius: 11))
                 .overlay(RoundedRectangle(cornerRadius: 11).stroke(pending == score ? Color.signal : .clear))
         }
-        .buttonStyle(.plain).disabled(!store.canRate(story) || pending != nil)
+        .buttonStyle(.plain).disabled(source.loading || !store.canRate(story) || pending != nil)
         .accessibilityLabel("\(score) out of 10")
         .accessibilityAddTraits(selected ? .isSelected : [])
         .accessibilityIdentifier("rating.score.\(score)")

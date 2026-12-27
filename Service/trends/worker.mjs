@@ -13,9 +13,9 @@ function unpack(raw){
 }
 
 export class Observatory extends DurableObject {
-  ratings(batch){
+  ratings(batch,stream){
     const db=new DurableDatabase(this.ctx.storage)
-    return db.atomic(()=>acceptRatings(db,batch))
+    return db.atomic(()=>acceptRatings(db,batch,Date.now(),stream))
   }
   async refresh(){
     if(this.pending)return this.pending
@@ -75,7 +75,7 @@ function station(env) {
 
 // The ranking service has no public endpoint, account tokens or Firebase key.
 export class Ranking extends WorkerEntrypoint {
-  async ratings(batch){return station(this.env).ratings(batch)}
+  async ratings(batch,stream){return station(this.env).ratings(batch,stream)}
   async rank(items,history=[]) {return station(this.env).rank(items,history)}
 }
 export default {

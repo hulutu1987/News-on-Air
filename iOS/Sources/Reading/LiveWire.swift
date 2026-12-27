@@ -1,4 +1,5 @@
 import SwiftUI
+import Translation
 
 struct LiveWire: View {
     @Environment(NewsStore.self) private var store
@@ -11,6 +12,8 @@ struct LiveWire: View {
     @State private var readingIDs: Set<String>?
     @State private var linkedReport: WireEntry?
     @State private var topicChange = 0
+    @State private var onScreen: Set<String> = []
+    @State private var language = WireTranslationBuffer()
 
     private var status: String {
         if store.updating || store.online == nil { return "Checking for updates…" }
@@ -27,8 +30,10 @@ struct LiveWire: View {
         let visible = current.filter { readingIDs?.contains($0.id) ?? true }
         let reports = visible.isEmpty ? current : visible
         let pending = current.count - reports.count
+        let viewport = reports.lazy.filter { onScreen.contains($0.id) }
+        let nearby = viewport.isEmpty ? Array(reports.prefix(5)) : Array(viewport.prefix(12))
         VStack(spacing: 0) {
-            header(count: current.count)
+            header(count: current.count, words: nearby.flatMap { [$0.report.title, $0.report.brief] })
             Divider().overlay(Color.ink)
             ScrollView {
                 LazyVStack(alignment: .leading, spacing: 0, pinnedViews: [.sectionHeaders]) {
@@ -42,7 +47,8 @@ struct LiveWire: View {
                                 ForEach(groups[day] ?? []) { entry in
                                     HStack(alignment: .top, spacing: 2) {
                                         Button { webpage = WebPage(id: entry.url) } label: {
-                                            WireRow(entry: entry, breaking: entry.breaking(at: store.clock), latest: entry.id == current.first?.id)
+                                            WireRow(entry: entry, caption: language.caption(entry.report),
+                                                    breaking: entry.breaking(at: store.clock), latest: entry.id == current.first?.id)
                                         }
                                         .buttonStyle(.plain)
                                         .accessibilityIdentifier("wire.story." + entry.id)
@@ -63,6 +69,10 @@ struct LiveWire: View {
                                                 .padding(.horizontal, -6)
                                         }
                                     }
+                                    .onScrollVisibilityChange(threshold: 0.01) { visible in
+                                        if visible { onScreen.insert(entry.id) } else { onScreen.remove(entry.id) }
+                                    }
+                                    .onDisappear { onScreen.remove(entry.id) }
                                     .id(entry.id)
                                 }
                             } header: {
@@ -192,7 +202,7 @@ struct LiveWire: View {
         .accessibilityHint(topic == nil ? "Show all topics" : "Toggle this topic. Select multiple topics to combine them.")
     }
 
-    private func header(count: Int) -> some View {
+    private func header(count: Int, words: [String]) -> some View {
         VStack(spacing: 0) {
             PageHead(title: "24h Live") {
                 Toggle("Auto-refresh", isOn: store.setting($autoRefresh, "autoRefresh"))
@@ -219,7 +229,8 @@ struct LiveWire: View {
                 }
             }
             HStack {
-                Text("\(count) · English · Local time").foregroundStyle(Color.mutedInk)
+                Text(language.available ? "\(count) · Local time" : "\(count) · English · Local time")
+                    .foregroundStyle(Color.mutedInk)
                 Spacer()
                 Button {
                     Task { await store.reload() }
@@ -234,6 +245,7 @@ struct LiveWire: View {
                 .accessibilityHint("Refresh news")
             }
             .font(.caption.weight(.medium))
+            WireLanguageControl(language: $language, words: words)
         }
         .padding(.horizontal, 18).padding(.bottom, 4)
     }
@@ -272,6 +284,7 @@ struct LiveWire: View {
 
 private struct WireRow: View {
     let entry: WireEntry
+    let caption: WireTranslationBuffer.Caption
     let breaking: Bool
     let latest: Bool
     @Environment(\.colorScheme) private var scheme
@@ -306,14 +319,14 @@ private struct WireRow: View {
                         .background(alert.opacity(0.09), in: RoundedRectangle(cornerRadius: 5))
                         .accessibilityLabel("Breaking news")
                 }
-                Text(item.title)
+                Text(verbatim: caption.title)
                     .font(item.important ? .headline.bold() : .headline)
                     .lineSpacing(3).foregroundStyle(item.important ? alert : Color.ink)
-                    .accessibilityLabel((item.important && !breaking ? "Important. " : "") + item.title)
-                if !item.brief.isEmpty {
-                    Text(item.brief).font(.subheadline).lineSpacing(3).foregroundStyle(Color.ink.opacity(0.8))
+                    .accessibilityLabel((item.important && !breaking ? "Important. " : "") + caption.title)
+                if !caption.brief.isEmpty {
+                    Text(verbatim: caption.brief).font(.subheadline).lineSpacing(3).foregroundStyle(Color.ink.opacity(0.8))
                 }
-                Text(item.byline + "  ·  " + topicName(item.topic))
+                Text(item.byline + "  ·  " + topicName(item.topic) + (caption.translated ? "  ·  AI translation" : ""))
                     .font(.caption.weight(.medium)).foregroundStyle(Color.mutedInk)
             }
             .multilineTextAlignment(.leading)
@@ -332,20 +345,23 @@ struct SharedBulletin: View {
     @AppStorage("showShareTools") private var showShareTools = true
     @State private var sharing = false
     @State private var webpage: WebPage?
+    @State private var language = WireTranslationBuffer()
     let entry: WireEntry
 
     var body: some View {
+        let caption = language.caption(entry.report)
         ScrollView {
             VStack(alignment: .leading, spacing: 18) {
                 Text(topicName(entry.report.topic).uppercased()).font(.caption.bold()).tracking(1)
                     .foregroundStyle(Color.signal)
-                Text(entry.report.title).font(.title.bold())
+                WireLanguageControl(language: $language, words: [entry.report.title, entry.report.brief])
+                Text(verbatim: caption.title).font(.title.bold())
                 Text(entry.report.byline).font(.headline)
                 Text(NewsDate.stamp(entry.report.publishedAt, detailed: true))
                     .font(.subheadline).foregroundStyle(Color.mutedInk)
                 Divider()
-                if !entry.report.brief.isEmpty {
-                    Text(entry.report.brief).lineSpacing(4)
+                if !caption.brief.isEmpty {
+                    Text(verbatim: caption.brief).lineSpacing(4)
                 }
                 Button { webpage = WebPage(id: entry.url) } label: {
                     Label(entry.report.voice == nil ? "Read original" : "Open original post", systemImage: "arrow.up.right")
@@ -364,6 +380,173 @@ struct SharedBulletin: View {
         .sheet(isPresented: $sharing) { ShareStory(entry: entry, url: store.permalink(entry)) }
         .onChange(of: store.readingLink) {
             if store.readingLink != nil { sharing = false; webpage = nil }
+        }
+    }
+}
+
+/// One translation session per visible batch, shared by all rows. A moving
+/// viewport replaces only the pending work. Completed words remain reusable.
+private struct WireLanguageControl: View {
+    @Binding var language: WireTranslationBuffer
+    let words: [String]
+    @Environment(\.scenePhase) private var phase
+    @AppStorage("autoTranslate") private var automatic = true
+    @State private var pack: Pack = .unknown
+    @State private var allowDownload = false
+    @State private var revision = 0
+
+    private enum Pack { case unknown, installed, needed, unavailable }
+    private struct Request: Equatable {
+        let words: [String]
+        let revision: Int
+        let batch: UUID?
+    }
+
+    private var label: String {
+        if !language.requested { return "English original" }
+        if pack == .needed { return "English · Language pack needed" }
+        if pack == .unavailable { return "English · Translation unavailable" }
+        let name = Locale(identifier: "en").localizedString(forIdentifier: language.target.minimalIdentifier)
+            ?? language.target.languageCode?.identifier.uppercased() ?? "Device language"
+        return (busy ? "Translating · " : "AI translation · ") + name
+    }
+
+    private var busy: Bool {
+        language.active != nil || ((pack == .unknown || pack == .installed) && !language.pending(in: words).isEmpty)
+    }
+    private var action: String {
+        if pack == .needed { return "Download" }
+        if pack == .unavailable { return "Retry" }
+        return language.requested ? "Show original" : "Show translation"
+    }
+
+    var body: some View {
+        let request = Request(words: words, revision: revision, batch: language.active?.id)
+        VStack(spacing: 0) {
+            if language.available && !words.isEmpty {
+                HStack(spacing: 7) {
+                    if busy { ProgressView().controlSize(.mini) }
+                    else { Image(systemName: "translate").accessibilityHidden(true) }
+                    if language.requested && language.hasFailed(in: words) && !busy &&
+                        (pack == .installed || pack == .unknown) {
+                        Button("Retry translation") { activate() }.foregroundStyle(Color.ocean)
+                            .accessibilityIdentifier("wire.translation.retry")
+                    } else {
+                        Text(label).lineLimit(2)
+                    }
+                    Spacer(minLength: 4)
+                    Button(action) {
+                        if pack == .needed || pack == .unavailable { activate(download: pack == .needed) }
+                        else if !language.requested { activate() }
+                        else {
+                            language.setTranslation(false)
+                            allowDownload = false
+                            revision += 1
+                        }
+                    }
+                    .fontWeight(.semibold).foregroundStyle(Color.signal).frame(minHeight: 36)
+                    .accessibilityIdentifier("wire.language")
+                }
+                .font(.caption.weight(.medium)).foregroundStyle(Color.mutedInk)
+            }
+        }
+        .onChange(of: automatic, initial: true) { configure() }
+        .onChange(of: phase) {
+            if phase == .active { configure() }
+        }
+        .task(id: request) { await schedule(request) }
+        .background {
+            if let batch = language.active {
+                if #available(iOS 26, macOS 26, *), batch.installed {
+                    Color.clear.task(id: batch.id) {
+                        let session = TranslationSession(installedSource: WireTranslationBuffer.source, target: batch.target)
+                        await translate(batch, with: session)
+                    }
+                } else {
+                    Color.clear.translationTask(.init(source: WireTranslationBuffer.source, target: batch.target)) { session in
+                        await translate(batch, with: session)
+                    }.id(batch.id)
+                }
+            }
+        }
+    }
+
+    private func configure() {
+        // The app uses an English UI locale. Read the actual device preference.
+        let preference = Locale.preferredLanguages.first ?? Locale.current.identifier
+        language.configure(preference: preference, automatic: automatic)
+        if language.active == nil {
+            // A language pack may have been installed while the app was away.
+            if pack == .needed && language.requested { language.setTranslation(true) }
+            allowDownload = false
+            pack = .unknown
+            revision += 1
+        }
+    }
+
+    private func activate(download: Bool = false) {
+        language.setTranslation(true)
+        allowDownload = download
+        pack = .unknown
+        revision += 1
+    }
+
+    private func schedule(_ request: Request) async {
+        guard !language.pending(in: request.words).isEmpty, pack != .needed, pack != .unavailable else { return }
+        // Avoid requesting every row passed during a quick flick or a topic change.
+        do { try await Task.sleep(for: .milliseconds(150)) } catch { return }
+        guard !Task.isCancelled, revision == request.revision else { return }
+        if pack != .installed {
+            #if targetEnvironment(simulator)
+                pack = .unavailable
+                return
+            #else
+                let source = WireTranslationBuffer.source, target = language.target
+                let availability = LanguageAvailability()
+                var status = await availability.status(from: source, to: target)
+                if status == .supported && !allowDownload {
+                    do { try await Task.sleep(for: .milliseconds(220)) } catch { return }
+                    status = await availability.status(from: source, to: target)
+                }
+                if #available(iOS 26, macOS 26, *), status == .supported,
+                   await TranslationSession(installedSource: source, target: target).isReady {
+                    status = .installed
+                }
+                guard !Task.isCancelled, revision == request.revision else { return }
+                if status == .installed { pack = .installed }
+                else if status == .supported {
+                    guard allowDownload else { pack = .needed; return }
+                } else { pack = .unavailable; return }
+            #endif
+        }
+        language.start(request.words, installed: pack == .installed)
+    }
+
+    private func translate(_ batch: WireTranslationBuffer.Batch, with session: TranslationSession) async {
+        guard language.active?.id == batch.id else { return }
+        do {
+            if !batch.installed {
+                guard allowDownload else { return }
+                try await session.prepareTranslation()
+                guard !Task.isCancelled, language.active?.id == batch.id else { return }
+                pack = .installed
+                allowDownload = false
+            }
+            let requests = batch.inputs.enumerated().map {
+                TranslationSession.Request(sourceText: $0.element, clientIdentifier: String($0.offset))
+            }
+            let results = try await session.translations(from: requests)
+            guard !Task.isCancelled, language.active?.id == batch.id else { return }
+            language.finish(batch.id, results: results.map { ($0.clientIdentifier, $0.targetText) })
+        } catch {
+            guard !Task.isCancelled, language.active?.id == batch.id else { return }
+            if #available(iOS 26, macOS 26, *), TranslationError.notInstalled ~= error {
+                pack = .needed
+            } else if !batch.installed && pack != .installed {
+                pack = .needed
+            }
+            allowDownload = false
+            language.finish(batch.id, results: [])
         }
     }
 }

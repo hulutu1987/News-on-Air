@@ -3,7 +3,7 @@ import {DurableObject,WorkerEntrypoint} from 'cloudflare:workers'
 import {randomBytes,timingSafeEqual} from 'node:crypto'
 import {Buffer} from 'node:buffer'
 import {readVideo,clipPath,cleanVideos} from '../videos.mjs'
-import {sendRatings,pendingRatings} from '../ratings.mjs'
+import {sendRatings,pendingRatings,publisherRatingStats} from '../ratings.mjs'
 import {route,json} from '../routes.mjs'
 import {check,RequestError,withImages} from './inputs.mjs'
 import {moderate} from './moderation.mjs'
@@ -149,12 +149,13 @@ export class Community extends DurableObject {
     // enqueue is idempotent even after eviction, withdrawal or a missed RPC.
     this.push.enqueue(this.store.wire??[])
     this.observed=version
+    if(this.env.TRENDS&&pendingRatings(this.store.db))this.ctx.waitUntil(this.flushRatings())
     if(this.push.nextTime()!=null)this.ctx.waitUntil(this.flush())
   }
   async flushRatings(){
     if(this.sendingRatings)return this.sendingRatings
     if(!this.env.TRENDS||!pendingRatings(this.store.db))return
-    this.sendingRatings=sendRatings(this.store,this.env.TRENDS)
+    this.sendingRatings=sendRatings(this.store,this.env.TRENDS,this.release?'store-v1':'live-v1')
       .catch(()=>false).finally(async()=>{this.sendingRatings=null;await this.reschedule()})
     return this.sendingRatings
   }
@@ -246,7 +247,7 @@ export class Community extends DurableObject {
         const output=administer(store,input)
         if(input.action==='list')output.inbox=this.release?inbox(store.db):[]
         if(input.action==='status'){
-          output.ratings={bound:!!this.env.TRENDS,queued:store.db.prepare('SELECT count(*) AS n FROM nm_rating_outbox').get().n}
+          output.ratings={bound:!!this.env.TRENDS,publishers:publisherRatingStats(store.db),queued:store.db.prepare('SELECT count(*) AS n FROM nm_rating_outbox').get().n}
           output.videos=store.db.prepare("SELECT count(*) AS clips,coalesce(sum(size+extra),0) AS bytes,count(*) FILTER(WHERE state='pending') AS pending FROM nm_videos").get()
           output.liveConnections=this.ctx.getWebSockets().length
           output.push={...this.push.stats(),lastRequest:this.providers.last??null,androidReady:this.providers.available('android'),

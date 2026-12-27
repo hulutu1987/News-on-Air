@@ -140,6 +140,12 @@ class NewsVM(private val app:Application):AndroidViewModel(app) {
         private set
     private var stories by mutableStateOf<List<JSONObject>>(emptyList())
     val news by derivedStateOf { stories.filter { it.currentAt(clock) } }
+    // Reuse visible rows across tab switches without persisting translated text
+    // to the feed, or keeping a previous account's translations in memory.
+    private var wireCache: WireTextCache? = null
+    @Synchronized internal fun wireTranslations(target: String): WireTextCache =
+        wireCache?.takeIf { it.target == target } ?: WireTextCache(target).also { wireCache = it }
+
     internal var wire by mutableStateOf<List<WireItem>?>(null)
         private set
     internal var liveTopics by mutableStateOf(emptySet<String>())
@@ -326,6 +332,7 @@ class NewsVM(private val app:Application):AndroidViewModel(app) {
     @Synchronized fun clearCache() {
         generation++
         imageMemory.evictAll()
+        wireCache = null
         cacheRoot.deleteRecursively()
         File(app.cacheDir,"share").deleteRecursively()
     }
@@ -436,6 +443,7 @@ class NewsVM(private val app:Application):AndroidViewModel(app) {
         usingCloud=false
         cloudVersion=null
         wire=null
+        wireCache=null
         me=JSONObject()
         updated=null
         editionOrigin=""
@@ -820,11 +828,11 @@ class NewsVM(private val app:Application):AndroidViewModel(app) {
         persistSaved()
         saveEdition()
     }
-    internal suspend fun rate(story: JSONObject, score: Int) {
+    internal suspend fun rate(story: JSONObject, score: Int, readingSource: String?) {
         val reader = me.str("id")
         val root = story.canonical()
         check(online && !readOnly && reader.isNotBlank() && story.eligible() && !story.ownStory(reader))
-        val response = request("stories/${story.str("id")}/rating", "POST", ratingBody(score))
+        val response = request("stories/${story.str("id")}/rating", "POST", ratingBody(score, readingSource))
         check(StoryRating.parse(response)?.mine == score && reader == me.str("id"))
         fun applyRating(item: JSONObject) = if (item.canonical() == root)
             JSONObject(item.toString()).put("rating", response) else item

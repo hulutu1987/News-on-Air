@@ -41,8 +41,10 @@ const history = `
       WHERE owner=$reader AND learn=1 ORDER BY dismissedAt DESC,rowid DESC LIMIT 48)
   )
   SELECT s.id, r.action, coalesce(r.atTime,s.publishedAt) AS occurred, r.strength,
-    json_extract(s.payload,'$.source') AS source, json_extract(s.payload,'$.topic') AS topic
+    CASE WHEN r.action IN ('high','low') THEN m.source ELSE json_extract(s.payload,'$.source') END AS source,
+    json_extract(s.payload,'$.topic') AS topic
   FROM combined r JOIN stories s ON s.id=r.storyID
+  LEFT JOIN nm_rating_media m ON m.storyID=r.storyID AND m.userID=$reader AND r.action IN ('high','low')
   LEFT JOIN nm_adjustments a ON s.id=a.storyID
   WHERE s.kind='media' AND s.removed=0 AND a.verdict IS NOT 'no'
     AND json_extract(s.payload,'$.review.safety')='passed'
@@ -74,7 +76,7 @@ export function preferences(db, reader, now) {
     if (event.action !== 'dismiss') dismissalsOnly = false
     seen.add(event.id)
     record(topics, event.topic, event.action, signal)
-    record(sources, publisher(event.source), event.action, signal)
+    if (event.source) record(sources, publisher(event.source), event.action, signal)
   }
   if (!seen.size) return null
   const selected = state && JSON.parse(state.topics)

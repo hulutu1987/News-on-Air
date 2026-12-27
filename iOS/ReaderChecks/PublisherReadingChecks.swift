@@ -360,6 +360,21 @@ extension ReaderChecks {
         }
         guard case .ready(let fromBBC) = outcome else { preconditionFailure() }
         precondition(attempts == ["NASA","BBC News"] && fromBBC.alternate == candidates.alternatives[0])
+        let alternateRating = RatingSource(second, page: candidates, article: fromBBC)
+        precondition(RatingSource(second, page: candidates, article: nil, pending: true).loading)
+        precondition(!RatingSource(allowed, page: reference, article: nil, pending: true).loading)
+        precondition(!alternateRating.loading)
+        let ratingBody = alternateRating.payload(score: 8)
+        precondition(alternateRating.publisher == "BBC News" && ratingBody["readingSource"] as? String == "BBC News")
+        precondition(ratingBody.count == 2 && ratingBody["score"] as? Int == 8)
+        for rating in [RatingSource(second, page: candidates, article: nil),
+                       RatingSource(second, page: candidates, article: detail),
+                       RatingSource(allowed, page: reference, article: fromBBC)] {
+            precondition(rating.publisher == "NASA" && rating.payload(score: 9).count == 1)
+        }
+        let ownRating = RatingSource(creator, page: candidates, article: fromBBC)
+        precondition(ownRating.publisher == nil && ownRating.payload(score: 4).count == 1)
+        print("Passed rating attribution only to the displayed report, with no override for primary or creator stories.")
         let showing = ReadingText(second, article: fromBBC)
         precondition(showing.lead.isEmpty && showing.alternate?.url.absoluteString == bbc["url"])
         precondition(showing.alternate?.publishedAt == stamp && fromBBC.byline == "Reporter")

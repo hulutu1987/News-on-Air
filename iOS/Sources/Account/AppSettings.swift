@@ -34,7 +34,7 @@ struct AppSettings: View {
             }
             Section {
                 Toggle("Prefer English on Home", isOn: $app.preferEnglish)
-                Toggle("Auto-translate stories", isOn: store.setting($translate, "autoTranslate")).accessibilityIdentifier("settings.translation")
+                Toggle("Auto-translate stories and 24h Live", isOn: store.setting($translate, "autoTranslate")).accessibilityIdentifier("settings.translation")
                 LabeledContent("Device language", value: language)
                 Toggle("Refresh news every minute", isOn: store.setting($refresh, "autoRefresh"))
                 if let library = store.library, store.syncKey != nil, store.online == true, library.supportsPersonalizedNews {
@@ -49,7 +49,7 @@ struct AppSettings: View {
                 Text("Reading")
             } footer: {
                 Text(
-                    "Translation uses language packs on this device. You can switch back to the original on each story. Home syncs when opened, even with refresh off."
+                    "Stories and 24h Live use language packs on this device. Tap Download if a pack is missing. You can switch back to the original. Home syncs when opened, even with refresh off."
                 )
             }
             Section {

@@ -104,6 +104,7 @@ struct ReaderChecks {
         try await checkRouting()
         try await checkPublisherReading()
         try checkHighlights()
+        checkWireTranslation()
         try checkPersonalization()
         try checkNotifications()
         try checkLiveEdition()

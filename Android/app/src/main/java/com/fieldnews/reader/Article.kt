@@ -153,6 +153,7 @@ private fun StoryPage(vm: NewsVM, story: JSONObject, back: () -> Unit, verify: (
     var share by remember { mutableStateOf(false) }
     var download by remember { mutableStateOf(false) }
     var report by remember(story) { mutableStateOf<DownloadReport?>(null) }
+    var ratingTarget by remember(story) { mutableStateOf(story.ratingTarget(null)) }
     var translate by remember { mutableStateOf(false) }
     var reason by rememberSaveable { mutableStateOf("") }
     var person by remember { mutableStateOf<JSONObject?>(null) }
@@ -218,7 +219,10 @@ private fun StoryPage(vm: NewsVM, story: JSONObject, back: () -> Unit, verify: (
                 .verticalScroll(rememberScrollState()).padding(start = 20.dp, end = 20.dp, top = 12.dp, bottom = 36.dp),
             verticalArrangement = Arrangement.spacedBy(18.dp)
         ) {
-            ArticleReading(vm, story, marks, translate, { report = it }) { translate = it }
+            ArticleReading(vm, story, marks, translate, { content, target ->
+                report = content
+                ratingTarget = target
+            }) { translate = it }
             val signals = story.optJSONObject("ranking")
             if (signals != null && vm.top.any { it.str("id") == id }) {
                 RankReason(story, signals)
@@ -268,7 +272,7 @@ private fun StoryPage(vm: NewsVM, story: JSONObject, back: () -> Unit, verify: (
                 HorizontalDivider()
                 ArticleComments(vm, id, story.canonical())
             }
-            RatingPanel(vm, story)
+            RatingPanel(vm, story, ratingTarget)
         }
     }
     if (share) ArticleShare(vm, story, report) { share = false }
@@ -487,7 +491,7 @@ private data class Excerpt(val credit: String, val text: String)
 
 @Composable
 private fun ArticleReading(vm: NewsVM, story: JSONObject, marks: StoryHighlights, picker: Boolean,
-                           export: (DownloadReport?) -> Unit, show: (Boolean) -> Unit) {
+                           export: (DownloadReport?, RatingTarget) -> Unit, show: (Boolean) -> Unit) {
     val context = LocalContext.current
     val format = story.str("format")
     val title = story.str("title")
@@ -515,7 +519,7 @@ private fun ArticleReading(vm: NewsVM, story: JSONObject, marks: StoryHighlights
         }.orEmpty()
     }
     val report = remember(story, page, publisher, lead) { story.downloadReport(page, publisher, lead) }
-    SideEffect { export(report) }
+    SideEffect { export(report, story.ratingTarget(page)) }
     val body = story.str("body")
     val excerpts = remember(body, format, alternate) {
         if (format.isNotBlank() || body.isBlank()) emptyList() else body.split("\n\n").map {

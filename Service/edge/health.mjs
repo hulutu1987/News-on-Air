@@ -32,6 +32,7 @@ export function trendHealth(last,feed,now=Date.now()) {
       'xAvailable','truthAvailable','truthArchive','truthRSS','rechecked','unavailable'].filter(k=>Number.isSafeInteger(t.voices[k])||
       typeof t.voices[k]==='boolean').map(k=>[k,t.voices[k]]))}),
     ...(Number.isInteger(t?.ratedStories)&&{ratedStories:t.ratedStories}),
+    ...(Number.isInteger(t?.ratedPublishers)&&{ratedPublishers:t.ratedPublishers,eligiblePublishers:t.eligiblePublishers}),
     confirmedObservations:t?.observations??0,weights:t?.weights,
     globalPhotos:homes[0].filter(s=>s.imageURL).length,englishPhotos:homes[1].filter(s=>s.imageURL).length,
     categoryCount:new Set(feed.stories.map(s=>s.topic)).size,

@@ -45,13 +45,28 @@ internal data class StoryRating(val average: Double, val count: Int, val mine: I
 internal fun JSONObject.ownStory(reader: String) = reader.isNotBlank() &&
     listOf("author", "submittedBy", "forwardedBy").any { optJSONObject(it)?.str("id") == reader }
 
-internal fun ratingBody(score: Int): JSONObject {
+internal data class RatingTarget(val publisher: String?, val readingSource: String?, val loading: Boolean)
+
+// Only the alternate actually displayed by the reader can override attribution.
+// A suggested source, an image credit or a co-author is never the rated publisher.
+internal fun JSONObject.ratingTarget(page: ArticleRead?): RatingTarget {
+    if (!isNull("author") || canonical().startsWith("post-") || optBoolean("linkShared"))
+        return RatingTarget(null, null, false)
+    val primary = str("source").trim().ifEmpty { null }
+    val alternate = (page as? ArticleRead.Ready)?.alternate?.source
+        ?.takeIf { primary != null && it.isNotBlank() && it != primary }
+    return RatingTarget(alternate ?: primary, alternate, page == ArticleRead.Loading)
+}
+
+internal fun ratingBody(score: Int, readingSource: String? = null): JSONObject {
     require(score in 1..10)
-    return JSONObject().put("score", score)
+    return JSONObject().put("score", score).apply {
+        if (!readingSource.isNullOrBlank()) put("readingSource", readingSource)
+    }
 }
 
 @Composable
-internal fun RatingPanel(vm: NewsVM, story: JSONObject) {
+internal fun RatingPanel(vm: NewsVM, story: JSONObject, target: RatingTarget) {
     val reader = vm.me.str("id")
     val own = story.ownStory(reader)
     val canRate = !own && reader.isNotBlank() && vm.online && !vm.readOnly && story.eligible()
@@ -63,6 +78,10 @@ internal fun RatingPanel(vm: NewsVM, story: JSONObject) {
     Column(Modifier.fillMaxWidth().testTag("article.rating").clip(RoundedCornerShape(18.dp))
         .background(Paper).padding(16.dp), verticalArrangement = Arrangement.spacedBy(11.dp)) {
         Text("Rate this story", color = Ink, fontSize = 20.sp, fontWeight = FontWeight.Bold)
+        if (target.loading) SmallNote("Waiting for the report…")
+        else target.publisher?.let { source ->
+            Text("Rating for · $source", color = Muted, fontSize = 14.sp, modifier = Modifier.testTag("article.rating.publisher"))
+        }
         Text(rating.label, color = Ink, fontSize = 15.sp, fontWeight = FontWeight.Medium)
         when {
             own -> SmallNote("Readers can rate your work. Your own stories are excluded.")
@@ -78,11 +97,11 @@ internal fun RatingPanel(vm: NewsVM, story: JSONObject) {
                                 .border(1.dp, if (selected) Signal else Hairline, shape)
                                 .testTag("article.rating.$value")
                                 .semantics { contentDescription = "Rate $value out of 10" }
-                                .selectable(selected, enabled = sending == null && !selected, role = Role.RadioButton) {
+                                .selectable(selected, enabled = sending == null && !selected && !target.loading, role = Role.RadioButton) {
                                     sending = value
                                     error = false
                                     scope.launch {
-                                        try { vm.rate(story, value) }
+                                        try { vm.rate(story, value, target.readingSource) }
                                         catch (e: CancellationException) { throw e }
                                         catch (_: Exception) { error = true }
                                         finally { sending = null }

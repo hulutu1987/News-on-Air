@@ -105,7 +105,7 @@ private struct ArticleDetail: View {
                             }
                         }
                         Divider()
-                        StoryRatingPanel(story: item)
+                        StoryRatingPanel(story: item, source: ratingSource(item))
                     }
                     .frame(maxWidth: 702, alignment: .leading)
                     .padding(.horizontal, 20).padding(.top, 14).padding(.bottom, 36)
@@ -302,6 +302,11 @@ private struct ArticleDetail: View {
                 inspect(page, reading)
             #endif
         }
+    }
+
+    private func ratingSource(_ story: Story) -> RatingSource {
+        let page = store.publisherPage(for: story)
+        return RatingSource(story, page: page, article: articleBody(story), pending: opened?.page != page)
     }
 
     private func articleBody(_ story: Story) -> ArticleBody? {

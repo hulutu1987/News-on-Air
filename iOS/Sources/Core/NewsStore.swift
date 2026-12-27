@@ -905,10 +905,11 @@ final class NewsStore {
             story.review?.safety == "passed" && story.editorialCorrection?.verdict != "no" && !story.ownReport(me.id)
     }
 
-    func rate(_ story: Story, score: Int) async throws {
-        guard canRate(story), (1...10).contains(score), story.rating?.mine != score else { return }
+    func rate(_ story: Story, score: Int, source: RatingSource) async throws {
+        guard source.storyID == story.id, !source.loading, canRate(story),
+              (1...10).contains(score), story.rating?.mine != score else { return }
         let client = api, reader = me.id
-        let result: StoryRating = try await client.call("stories/\(story.id)/rating", "POST", ["score": score])
+        let result: StoryRating = try await client.call("stories/\(story.id)/rating", "POST", source.payload(score: score))
         guard client === api, me.id == reader, !readOnly else { throw CancellationError() }
         guard result.valid, result.mine == score else { throw URLError(.badServerResponse) }
         revision += 1

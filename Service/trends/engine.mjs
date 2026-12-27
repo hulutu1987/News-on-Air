@@ -262,7 +262,8 @@ export function analyze(rows,boards,state={},now=Date.now(),sample,history=[],fe
     }
   }
   rankings.sort((a,b)=>b.boost-a.boost||a.id.localeCompare(b.id))
-  const summary={at:now,candidates:data.length,events:groups.length,sources:new Set(data.map(x=>x.agency)).size,
+  const summary={at:now,ratedPublishers:adjustment.ratedPublishers,eligiblePublishers:adjustment.eligiblePublishers,
+    candidates:data.length,events:groups.length,sources:new Set(data.map(x=>x.agency)).size,
     providers,markets,marketRegions,regions,platforms,weights,observations,
     multiMarketEvents:events.filter(e=>e.searchMarkets>=2).length,
     crossRegionEvents:events.filter(e=>e.marketRegions>=2).length,

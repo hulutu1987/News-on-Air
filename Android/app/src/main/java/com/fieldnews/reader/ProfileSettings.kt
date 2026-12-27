@@ -78,12 +78,12 @@ internal fun ProfileSettings(vm: NewsVM, notifications: () -> Unit) {
         }
     }
     AccountSection("Reading",
-        "Stories translate on this device. Auto-translate downloads language packs as needed. You can switch back to the original on each story. Home syncs on launch. Community updates are live while the app is open.") {
+        "Stories and 24h Live translate on this device. Language packs download when needed. You can switch back to the original. Home syncs on launch. Community updates are live while the app is open.") {
         AccountSwitch("Prefer English on Home", vm.pref("preferEnglish"), "settings.english") {
             vm.setPref("preferEnglish", it)
         }
         AccountDivider()
-        AccountSwitch("Auto-translate stories", vm.pref("autoTranslate"), "settings.translation") {
+        AccountSwitch("Auto-translate stories and 24h Live", vm.pref("autoTranslate"), "settings.translation") {
             vm.setPref("autoTranslate", it)
         }
         AccountDivider()

@@ -125,7 +125,7 @@ export async function route(store, req, path, moderate) {
       const data = await json(req);
       if(action==='rating'){
         check(store.identify(req.headers.authorization)===reader,'Session changed.',401);
-        return rateStory(store,reader,id,data.score);
+        return rateStory(store,reader,id,data.score,data.readingSource);
       }
       if (action === 'verdict') {
         store.story(reader,id);

@@ -453,3 +453,36 @@ struct ReadingText: Hashable {
         return article + coverage.map { [$0.text] }
     }
 }
+
+/// Score the publisher actually read. Only a validated, displayed alternate
+/// needs an override. The server derives ordinary sources from the story ID.
+struct RatingSource {
+    let storyID: String
+    let loading: Bool
+    let publisher: String?
+    private let alternate: String?
+
+    init(_ story: Story, page: PublisherPage?, article: ArticleBody?, pending: Bool = false) {
+        storyID = story.id
+        loading = pending && page?.id == story.id && article == nil && page?.alternatives.isEmpty == false
+        guard story.canonical.hasPrefix("feed-"), story.format == nil, story.author == nil,
+              story.submittedBy == nil, story.linkShared != true else {
+            publisher = nil
+            alternate = nil
+            return
+        }
+        if let address = article?.alternate, let page, page.id == story.id, page.alternatives.contains(address) {
+            alternate = address.source
+            publisher = address.source
+        } else {
+            alternate = nil
+            publisher = story.source
+        }
+    }
+
+    func payload(score: Int) -> [String: Any] {
+        var body: [String: Any] = ["score": score]
+        if let alternate { body["readingSource"] = alternate }
+        return body
+    }
+}

@@ -65,6 +65,7 @@ private fun WireContent(vm: NewsVM, target: String?, consumed: () -> Unit) {
     val selected = vm.liveTopics
     val entries = remember(all, selected) { all.matchingLiveTopics(selected) }
     var outside by rememberSaveable(vm.storageKey) { mutableStateOf<String?>(null) }
+    val language = rememberWireLanguage(vm, entries.isNotEmpty() || outside != null)
     val latest = entries.firstOrNull()
     val context = LocalContext.current
     var sharing by remember(vm.storageKey) { mutableStateOf<String?>(null) }
@@ -142,8 +143,11 @@ private fun WireContent(vm: NewsVM, target: String?, consumed: () -> Unit) {
                     modifier = Modifier.testTag("wire.auto").semantics { contentDescription = "Auto-refresh" })
             }
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(if (selected.isEmpty()) "English · Local time" else "${entries.size} of ${all.size} · Local time",
-                    Modifier.weight(1f), fontSize = 12.sp, color = secondary)
+                Box(Modifier.weight(1f), contentAlignment = Alignment.CenterStart) {
+                    if (language.target != null) WireLanguageButton(language)
+                    else Text(if (selected.isEmpty()) "English · Local time" else "${entries.size} of ${all.size} · Local time",
+                        fontSize = 12.sp, color = secondary)
+                }
                 TextButton(onClick = vm::refresh, enabled = !vm.refreshing, contentPadding = PaddingValues(0.dp),
                     modifier = Modifier.testTag("wire.refresh")) {
                     Text(status, fontSize = 12.sp)
@@ -195,10 +199,14 @@ private fun WireContent(vm: NewsVM, target: String?, consumed: () -> Unit) {
                             Text(name, color = ink, fontSize = 14.sp, fontWeight = FontWeight.Bold)
                             Text(stories.first().publishedAt.formatLocal("EEE, MMM d"), color = secondary, fontSize = 12.sp)
                             HorizontalDivider(Modifier.weight(1f), color = ink.copy(alpha = .2f))
+                            if (language.target != null) {
+                                val count = if (selected.isEmpty()) "" else "${entries.size} of ${all.size} · "
+                                Text(count + "Local time", fontSize = 12.sp, color = secondary)
+                            }
                         }
                     }
                     items(stories, key = { "item:" + it.id }) { item ->
-                        WireRow(item, item.id == latest?.id, item.id == stories.last().id,
+                        WireRow(item, language, item.id == latest?.id, item.id == stories.last().id,
                             item.id == highlight, if (allowSharing) ({ sharing = item.id }) else null) {
                             openWeb(context, vm, item.url)
                         }
@@ -224,9 +232,12 @@ private fun WireContent(vm: NewsVM, target: String?, consumed: () -> Unit) {
             title = { Text("24h Live · " + (topics[event.topic] ?: event.topic)) },
             text = {
                 Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                    Text(event.title, fontWeight = FontWeight.Bold)
-                    if (event.brief.isNotBlank() && event.brief != event.title) Text(event.brief)
-                    Text(event.source + " · " + event.publishedAt.formatLocal("MMM d, HH:mm"), color = secondary)
+                    val lines = wireLines(event, language)
+                    if (language.target != null) WireLanguageButton(language)
+                    Text(lines.title, fontWeight = FontWeight.Bold)
+                    if (lines.brief.isNotBlank()) Text(lines.brief)
+                    Text(event.source + " · " + event.publishedAt.formatLocal("MMM d, HH:mm") +
+                        language.attribution(event, lines), color = secondary)
                 }
             },
             confirmButton = { TextButton(onClick = { openWeb(context, vm, event.url) }) { Text("Read original") } },
@@ -270,8 +281,9 @@ private fun LiveTopicPicker(selected: Set<String>, toggle: (String?) -> Unit) {
 }
 
 @Composable
-private fun WireRow(item: WireItem, newest: Boolean, end: Boolean, highlighted: Boolean,
+private fun WireRow(item: WireItem, language: WireLanguage, newest: Boolean, end: Boolean, highlighted: Boolean,
     share: (() -> Unit)?, open: () -> Unit) {
+    val lines = wireLines(item, language)
     val surface = MaterialTheme.colorScheme.surface
     val dark = surface.luminance() < .45f
     val ink = MaterialTheme.colorScheme.onSurface
@@ -308,16 +320,16 @@ private fun WireRow(item: WireItem, newest: Boolean, end: Boolean, highlighted: 
                         fontWeight = FontWeight.ExtraBold)
                 }
             }
-            Text(item.title, color = if (featured) red else ink, fontSize = 16.sp, lineHeight = 22.sp,
+            Text(lines.title, color = if (featured) red else ink, fontSize = 16.sp, lineHeight = 22.sp,
                 fontWeight = if (featured) FontWeight.Bold else FontWeight.SemiBold)
-            if (item.brief.isNotBlank() && !item.brief.equals(item.title, ignoreCase = true)) {
-                Text(item.brief, Modifier.padding(top = 4.dp), color = ink.copy(alpha = .78f), fontSize = 15.sp,
+            if (lines.brief.isNotBlank()) {
+                Text(lines.brief, Modifier.padding(top = 4.dp), color = ink.copy(alpha = .78f), fontSize = 15.sp,
                     lineHeight = 21.sp)
             }
             val category = topics[item.topic] ?: item.topic.ifBlank { "World" }
             val byline = item.postByline ?: if (item.platform.isBlank() || item.platform == "Sina") item.source else
                 listOf(platformName(item.platform), item.handle.ifBlank { item.source }).distinct().joinToString(" · ")
-            val credit = "$byline  ·  $category"
+            val credit = "$byline  ·  $category" + language.attribution(item, lines)
             Text(credit, Modifier.padding(top = 6.dp), color = secondary, fontSize = 12.sp, lineHeight = 17.sp)
         }
     }
@@ -326,20 +338,24 @@ private fun WireRow(item: WireItem, newest: Boolean, end: Boolean, highlighted: 
 @Composable
 internal fun SharedBulletin(vm: NewsVM, item: WireItem, back: () -> Unit) {
     val context = LocalContext.current
+    val language = rememberWireLanguage(vm, true)
+    val lines = wireLines(item, language)
     var sharing by remember { mutableStateOf(false) }
     Column(Modifier.widthIn(max = 742.dp).fillMaxSize().verticalScroll(rememberScrollState()).padding(20.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             TextButton(onClick = back) { Text("Back") }
+            if (language.target != null) WireLanguageButton(language)
             Spacer(Modifier.weight(1f))
             if (vm.pref("showShareTools")) IconButton(onClick = { sharing = true }) {
                 Icon(Icons.Outlined.Share, "Share update", tint = Signal)
             }
         }
         Text("onAir  ·  Shared update", color = Signal, fontWeight = FontWeight.Bold)
-        Text(item.title, fontSize = 26.sp, lineHeight = 32.sp, color = Ink, fontWeight = FontWeight.Bold)
-        Text((item.postByline ?: item.source) + "  ·  " + stamp(item.publishedAt.toString(), true), color = Muted, fontSize = 14.sp)
-        if (item.brief.isNotBlank()) Text(item.brief, fontSize = 18.sp, lineHeight = 26.sp, color = Ink)
+        Text(lines.title, fontSize = 26.sp, lineHeight = 32.sp, color = Ink, fontWeight = FontWeight.Bold)
+        Text((item.postByline ?: item.source) + "  ·  " + stamp(item.publishedAt.toString(), true) +
+            language.attribution(item, lines), color = Muted, fontSize = 14.sp)
+        if (lines.brief.isNotBlank()) Text(lines.brief, fontSize = 18.sp, lineHeight = 26.sp, color = Ink)
         Button(onClick = { openWeb(context, vm, item.url) }) { Text(if (item.voice == null) "Read the original" else "Open original post") }
     }
     if (sharing) ArticleShare(vm, item.json()) { sharing = false }

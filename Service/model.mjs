@@ -50,7 +50,7 @@ export class CommunityStore {
     this.db = database;
     this.db.exec(schema);
     setup(this.db);
-    setupRatings(this.db);
+    this.atomic(() => setupRatings(this.db));
     setupVideos(this.db);
     this.atomic(() => setupPoints(this.db));
     // Bound the scan to current media and community posts. The two rowid
