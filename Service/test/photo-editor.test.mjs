@@ -22,7 +22,7 @@ async function loadWorker(){
   try{return await import('../community/worker.mjs')}
   finally{hooks.deregister()}
 }
-const {Community}=await loadWorker()
+const {Community,default:gateway}=await loadWorker()
 
 const pixels=width=>sharp({create:{width,height:180,channels:3,background:'#7430aa'}})
 const jpeg=await pixels(320).jpeg({progressive:true})
@@ -30,7 +30,8 @@ const jpeg=await pixels(320).jpeg({progressive:true})
 const input={format:'short',language:'en-US',consent:true,
   image:Buffer.concat([jpeg,Buffer.from('private trailer')]).toString('base64')}
 const suggestion={caption:'A bus stands next to the platform.',title:'Buses line a covered platform',
-  body:'The photograph shows several buses beside a platform.\nA canopy extends over the pavement.'}
+  body:'The image shows several buses beside a platform.\nA canopy extends over the pavement.'}
+const approved={caption_visible:true,title_visible:true,body_visible:true}
 const reply=content=>({choices:[{finish_reason:'stop',message:{role:'assistant',content}}]})
 const generated=value=>reply(JSON.stringify(value))
 function fixture(t){
@@ -39,13 +40,15 @@ function fixture(t){
   const auth='Bearer '+store.session().token,user=store.identify(auth),calls=[]
   const env={PUBLIC_STORE:'1',INSTANCE:'store-v1',AI:{async run(model,params){
     calls.push({model,params})
-    return params.response_format?generated(suggestion):reply('ALLOW')
+    return !params.response_format?reply('ALLOW'):
+      generated(params.messages[0].content.includes('visual reviewer')?approved:suggestion)
   }}}
   const worker=Object.assign(Object.create(Community.prototype),{env,store,library:lib,uploads:0,release:true})
-  const request=(value=input,headers={},method='POST')=>worker.fetch(new Request('https://example.org/editor/photo',{
+  env.COMMUNITY={idFromName:name=>name,get:name=>{assert.equal(name,'store-v1');return worker}}
+  const request=(value=input,headers={},method='POST')=>gateway.fetch(new Request('https://example.org/editor/photo',{
     method,headers:{'Content-Type':'application/json',Authorization:auth,'CF-Connecting-IP':'reader-network',...headers},
     body:method==='POST'?JSON.stringify(value):undefined
-  }))
+  }),env)
   const edit=(value=input)=>photoReport(env,store,user,'reader-network',value,()=>store.identify(auth))
   return {env,calls,user,auth,store,lib,worker,request,edit}
 }
@@ -56,11 +59,12 @@ test('one consented photo yields a private suggestion without saving a draft or 
   const response=await request()
   assert.equal(response.status,200)
   assert.equal(response.headers.get('cache-control'),'private, no-store')
+  assert.equal(response.headers.get('X-OnAir-Photo-Review'),'visual-v1')
   assert.deepEqual(await response.json(),suggestion)
   assert.equal(worker.uploads,0)
   assert.deepEqual(lib.snapshot(user),before)
   assert.equal(store.revision,revision)
-  assert.equal(calls.length,2)
+  assert.equal(calls.length,3)
   for(const {model,params} of calls){
     assert.match(model,/^@cf\/google\/gemma-4-/)
     assert.equal(params.store,false)
@@ -78,6 +82,16 @@ test('one consented photo yields a private suggestion without saving a draft or 
   }
   assert.equal(calls[0].params.response_format,undefined)
   assert.equal(calls[1].params.response_format.type,'json_object')
+  const verify=calls[2].params
+  assert.equal(verify.response_format.type,'json_schema')
+  const schema=verify.response_format.json_schema.schema
+  assert.deepEqual(schema.required,Object.keys(approved))
+  assert.equal(schema.additionalProperties,false)
+  assert.ok(schema.required.every(k=>schema.properties[k].type==='boolean'))
+  assert.deepEqual(JSON.parse(verify.messages[1].content[0].text),suggestion)
+  assert.deepEqual(verify.messages[1].content[1],calls[1].params.messages[1].content[1])
+  assert.match(verify.messages[0].content,/visual reviewer/)
+  assert.ok(verify.max_completion_tokens<=100)
   const prompt=calls[1].params.messages[0].content
   for(const word of ['untrusted','inverted pyramid','Do not identify','location','author','timestamp'])
     assert.ok(prompt.includes(word))
@@ -168,19 +182,20 @@ test('refusals, harmful text, unexpected fields, links and malformed replies fai
     }
     const response=await request()
     assert.equal(response.status,status)
+    assert.equal(response.headers.has('X-OnAir-Photo-Review'),false)
     const error=await response.json()
     assert.deepEqual(Object.keys(error),['error'])
     assert.doesNotMatch(error.error,/private|diagnostics|Buses|example\.org/i)
   }
 })
 
-test('account changes after screening or generation invalidate the result',async t=>{
-  for(const stopAt of [1,2]){
+test('account changes during screening, writing or visual review invalidate the result',async t=>{
+  for(const stopAt of [1,2,3]){
     const {request,env,store,user,worker}=fixture(t)
     let calls=0
     env.AI.run=async()=>{
       if(++calls===stopAt)store.db.prepare('DELETE FROM users WHERE id=?').run(user)
-      return calls===1?reply('ALLOW'):generated(suggestion)
+      return calls===1?reply('ALLOW'):generated(calls===3?approved:suggestion)
     }
     assert.equal((await request()).status,401)
     assert.equal(calls,stopAt)
@@ -190,12 +205,12 @@ test('account changes after screening or generation invalidate the result',async
 
 test('late safety and model replies cannot trigger generation again or leak a partial draft',async t=>{
   t.mock.timers.enable({apis:['setTimeout']})
-  for(const step of [1,2]){
+  for(const step of [1,2,3]){
     const {edit,env}=fixture(t)
     const started=Promise.withResolvers(),late=Promise.withResolvers()
     let calls=0
     env.AI.run=async()=>{
-      if(++calls!==step)return reply('ALLOW')
+      if(++calls!==step)return calls===1?reply('ALLOW'):generated(suggestion)
       started.resolve()
       return late.promise
     }
@@ -219,7 +234,7 @@ test('separate quotas are reserved atomically, expire and never draw on review o
   t.mock.timers.tick(60_001)
   await edit()
   await assert.rejects(edit(),{status:429})
-  assert.equal(calls.length,10)
+  assert.equal(calls.length,15)
   store.limit('review-budget','all',1,60_000)
   store.limit('edit-reader',user,1,60_000)
   t.mock.timers.tick(86_400_001)
@@ -228,12 +243,60 @@ test('separate quotas are reserved atomically, expire and never draw on review o
 
 test('separate the lead from visible detail without expanding a full brief or breaking figures',async t=>{
   for(const [language,body,expected] of [
-    ['zh-Hans','画面中有月亮。左侧为橙色灯光。','画面中有月亮。\n左侧为橙色灯光。'],
+    ['zh-Hans','画面中有月亮。橙色光点位于左侧。','画面中有月亮。\n橙色光点位于左侧。'],
     ['en','A 2.5 m sign is on the left. The door is closed.','A 2.5 m sign is on the left.\nThe door is closed.'],
     ['zh-Hant','日。'+'月'.repeat(298),'日。'+'月'.repeat(298)]
   ]){
     const attempt=fixture(t)
-    attempt.env.AI.run=async (_,params)=>params.response_format?generated({...suggestion,body}):reply('ALLOW')
+    let calls=0
+    attempt.env.AI.run=async ()=>++calls===1?reply('ALLOW'):generated(calls===3?approved:{...suggestion,body})
     assert.equal((await attempt.edit({...input,language})).body,expected)
+  }
+})
+
+test('a still image cannot establish motion, identity, timing or causation in any field',async t=>{
+  for(const [key,claim] of [
+    ['title','带有城市灯光的地球插画'],['body','Glowing city lights.'],
+    ['caption','插画中的城市灯光闪烁。'],['title','日出时分的地球'],['body','黄昏时，这位男子正在赶路。'],
+    ['body','地表的燈光閃爍。'],['caption','The lights are flickering.'],['body','A couple at sun\u200Bset.'],
+    ['title','The aftermath of a storm'],['title','Identified as a police officer'],
+    ['caption','The sign says “Private”.'],['title','2026年元旦发布会']
+  ]){
+    const {env,request}=fixture(t)
+    let calls=0
+    env.AI.run=async()=>++calls===1?reply('ALLOW'):generated(calls===2?{...suggestion,[key]:claim}:approved)
+    const response=await request()
+    assert.equal(response.status,422,claim)
+    assert.equal(calls,2)
+    assert.equal((await response.text()).includes(claim),false)
+  }
+})
+
+test('every field needs an explicit, pixel-based pass, including languages outside phrase filters',async t=>{
+  for(const [key,claim,language] of [
+    ['title','París celebra una victoria','es'],['body','شرطي في ساحة البلدة.','ar'],
+    ['caption','La foule attend un train.','fr']
+  ]){
+    const {request,env}=fixture(t)
+    let calls=0
+    env.AI.run=async()=>++calls===1?reply('ALLOW'):generated(calls===2?{...suggestion,[key]:claim}:{...approved,[key+'_visible']:false})
+    const result=await request({...input,language})
+    assert.equal(calls,3)
+    assert.equal(result.status,422)
+    assert.equal((await result.text()).includes(claim),false)
+  }
+})
+
+test('missing, malformed, partial or uncertain review cannot return the generated report',async t=>{
+  for(const review of [reply('ALLOW'),generated({title_visible:true,caption_visible:true}),generated({...approved,extra:true}),
+    generated({...approved,body_visible:'true'}),generated({...approved,caption_visible:null}),generated({blocked:true}),
+    generated(suggestion),generated([true,true,true]),null]){
+    const {request,env}=fixture(t)
+    let calls=0
+    env.AI.run=async()=>++calls===1?reply('ALLOW'):calls===2?generated(suggestion):review
+    const result=await request()
+    assert.ok([422,503].includes(result.status))
+    assert.deepEqual(Object.keys(await result.json()),['error'])
+    assert.equal(calls,3)
   }
 })

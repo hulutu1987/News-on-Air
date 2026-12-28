@@ -115,6 +115,7 @@ struct ReaderChecks {
         checkWireFilters()
         try checkTopics()
         try checkRanking()
+        try checkEventGroups()
         checkSharing()
 
         // Optional local cache readback. Report counts only.
@@ -152,7 +153,9 @@ struct ReaderChecks {
                 let type = english ? "English" : "Global"
                 print("\(type) Top 10 retained \(home.count) ranks, \(home.compactMap(\.imageURL).count) covers, \(home.filter { $0.ranking?.version == 3 }.count) trend rankings.")
             }
-            let rows = edition.wire
+            let displayed = Story.onePerEvent(edition.stories)
+            print("Discovery shows \(displayed.count) rows, with \(edition.stories.count - displayed.count) alternate reports grouped.")
+            let rows = WireFilter().visible(in: edition.wire, at: cache.syncedAt)
             precondition(!rows.isEmpty && Set(rows.map(\.id)).count == rows.count)
             precondition(zip(rows, rows.dropFirst()).allSatisfy { $0.date >= $1.date })
             precondition(rows.allSatisfy { $0.date <= cache.syncedAt && cache.syncedAt.timeIntervalSince($0.date) < 86400 })
@@ -319,6 +322,54 @@ struct ReaderChecks {
         optedOut.dismissedIDs = [id]
         precondition(RankingInputs(optedOut) == optOut)
         print("Passed media eligibility, offline swipe & undo, delayed feed, account updates and personalization opt-out.")
+    }
+
+    static func checkEventGroups() throws {
+        let group = "feed-" + String(repeating: "1", count: 24)
+        let cn = "feed-" + String(repeating: "2", count: 24)
+        let en = "feed-" + String(repeating: "3", count: 24)
+        let later = "feed-" + String(repeating: "4", count: 24)
+        let url = "https://www.straitstimes.com/world/europe/bhv"
+        let article = ["source": "The Straits Times", "title": "Historic Paris department store shuts", "url": url]
+        let first = try story(["id": cn, "eventID": group, "kind": "media", "source": "RFI",
+                               "title": "巴黎百货商店关门", "language": "zh", "related": [article]])
+        let second = try story(["id": en, "eventID": group, "kind": "media", "englishRank": 1,
+                                "source": article["source"]!, "title": article["title"]!, "url": url])
+        let update = try story(["id": later, "eventID": later, "kind": "media", "title": "Later court decision"])
+        let ranked = [first, second, update]
+        precondition(Story.onePerEvent(ranked).map(\.id) == [cn, later])
+        precondition(Story.onePerEvent([second, first]).map(\.id) == [en])
+        precondition(Story.onePerEvent([second], dismissing: [cn], all: ranked).isEmpty)
+        precondition(Story.onePerEvent([first], dismissing: [en], all: ranked).isEmpty)
+        precondition(Story.onePerEvent(ranked, dismissing: [group], all: ranked).map(\.id) == [later])
+        precondition(first.matchesSearch("straits times") && first.matchesSearch("department STORE"))
+        precondition(first.visibleSources.first?.url == url)
+        let cached = try JSONDecoder().decode([Story].self, from: JSONEncoder().encode(ranked))
+        let global = LiveEdition.home(stories: cached, topIDs: ranked.map(\.id), preferEnglish: false, now: now)
+        let english = LiveEdition.home(stories: cached, topIDs: ranked.map(\.id), preferEnglish: true, now: now)
+        precondition(global.map(\.id) == [cn, later] && english.map(\.id) == [en, later])
+        let social = try story(["id": en, "eventID": group, "platform": "X"])
+        let personal = try original(["eventID": group])
+        let shared = try story(["id": "share-2", "eventID": group, "originalID": en, "kind": "repost"])
+        let malformed = try story(["id": later, "eventID": "invalid"])
+        let legacy = try story(["id": en])
+        precondition([social, personal, shared, malformed, legacy].allSatisfy { $0.mediaEvent == nil })
+        precondition(Story.onePerEvent([first, social, personal, shared, malformed]).count == 5)
+        var recent = item(en, 40, title: "Breaking court news", topic: "国际")
+        recent.eventID = group
+        var earlier = item(cn, 90, title: "Breaking court news", topic: "财经")
+        earlier.eventID = group
+        earlier.priority = "breaking"
+        var followUp = item(later, 5, title: "Breaking court news")
+        followUp.eventID = later
+        let items = try JSONDecoder().decode([WireItem].self, from: JSONEncoder().encode([earlier, recent, followUp]))
+        let full = WireEntry.timeline(items, fallback: [], now: now)
+        let shown = WireFilter().visible(in: full, at: now)
+        precondition(full.count == 3 && shown.map(\.id) == [later, en])
+        precondition(shown.last?.breaking(at: now) == true && full[1].report.priority == nil)
+        precondition(WireFilter(["财经"]).visible(in: full, at: now).map(\.id) == [cn])
+        precondition(!WireFilter().visible(in: full, at: now.addingTimeInterval(5320)).last!.report.breaking)
+        print("Passed multilingual event grouping, original source search, per-event dismissals, independent posts, home ranks and live updates.")
     }
 
     static func checkRanking() throws {

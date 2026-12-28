@@ -4,11 +4,17 @@ The native Kotlin and Jetpack Compose app supports Android 10 (API 29) and later
 
 ## Install News on Air
 
-[Download News on Air 1.3.0 for Android 10 or later](https://github.com/hulutu1987/News-on-Air/releases/download/v1.3.0/News-on-Air-1.3.0.apk) · [SHA-256](https://github.com/hulutu1987/News-on-Air/releases/download/v1.3.0/News-on-Air-1.3.0.apk.sha256)
+[Download News on Air 1.3.1 for Android 10 or later](https://github.com/hulutu1987/News-on-Air/releases/download/v1.3.1/News-on-Air-1.3.1.apk) · [SHA-256](https://github.com/hulutu1987/News-on-Air/releases/download/v1.3.1/News-on-Air-1.3.1.apk.sha256)
 
 - **First install.** Open the APK and tap **Install**. The signed app connects to the hosted News on Air service automatically. No server configuration is needed.
-- **Upgrade from GitHub 1.2.0 or 1.2.1.** Open the APK on the same device and tap **Update**. The package name and signing certificate match those releases. Keep the existing app installed and leave its storage intact to preserve local data, including notes and highlights.
+- **Upgrade from GitHub 1.2.0, 1.2.1 or 1.3.0.** Open the APK on the same device and tap **Update**. The package name and signing certificate match those releases. Keep the existing app installed and leave its storage intact to preserve local data, including notes and highlights.
 - **Using a test build?** The GitHub APK cannot upgrade older private test builds. News on Air Check has a separate app ID and keeps its own data. Android blocks an update if the same app ID uses a different signing certificate. If installation fails, check which edition you have. Uninstalling or clearing storage can erase local drafts and notes.
+
+## Reader checks on Pixel 9a
+
+Keep the phone online the first time you translate. Android may need to download a language model. You can read the original during setup. The Chinese model took about 100 seconds to prepare in our Pixel 9a test. Timing varies by connection.
+
+[View 1.3.1 on Android 17](../docs/screenshots/README.md#pixel-131). Each GitHub APK uses the same package ID and release certificate as its predecessor. Choose **Update** and keep the existing app installed. If Android reports a signature conflict, stop and check the edition before proceeding.
 
 ## Draft a report from one photo
 

@@ -1,3 +1,4 @@
+import {breakingPool} from './breaking-pool.mjs'
 import {planReading} from './coverage.mjs'
 import {prepareHome,holdMs,completeFront} from './front.mjs'
 import {collectNews} from '../feeds/index.mjs'
@@ -52,8 +53,9 @@ export async function collect({seen=new Map(),previousWire=[],previousHome,photo
       }})
     const now=Date.now()
     if(!check)throw Error('Missing publisher page checker')
-    const reading=await planReading({stories,candidates:candidates.concat(readingOnly),bulletins,previous:previousHome,check,holdMs,now})
-    const {items,since}=await prepareHome({stories,candidates,photos,env,previous:previousHome,now,reading})
+    const {events,reserve}=await breakingPool({stories,candidates,bulletins,scores:analysis.scores,now})
+    const reading=await planReading({stories:[...stories,...reserve],events,candidates:candidates.concat(readingOnly),bulletins,previous:previousHome,check,holdMs,now})
+    const {items,since,breakingLead}=await prepareHome({stories,reserve,events,candidates,photos,env,previous:previousHome,now,reading})
       .catch(async error=>{
         await onReadingFailure?.(reading.checks)
         // No URLs, publication text or account details in operator logs.
@@ -94,6 +96,8 @@ export async function collect({seen=new Map(),previousWire=[],previousHome,photo
       ordinary:edition.stories.length-leads.length,
       ordinaryAlternatives:edition.stories.filter(r=>!r.ranking.home&&!r.englishRank&&r.readingSources?.length).length}
     edition.editionStatus.homeSince=since??updatedAt
+    if(breakingLead && breakingLead.id===edition.top[0].id)
+      edition.editionStatus.breakingLead={...breakingLead,at:since?breakingLead.at:updatedAt}
     edition.editionStatus.homeRefreshAfter=new Date(Date.parse(since??updatedAt)+holdMs).toISOString()
     // Operator-only statistics. Never include market histories or raw
     // external search phrases in the public feed.

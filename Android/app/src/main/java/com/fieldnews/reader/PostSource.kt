@@ -39,6 +39,8 @@ internal fun JSONObject.postSource(): PostSource? {
 
 internal fun JSONObject.visibleSources() = optJSONArray("related").objects()
     .filter { it.str("platform") !in postPlatforms || it.postSource() != null }
+    .filter { it.str("url").isNotBlank() && it.str("url") != str("url") }
+    .distinctBy { it.str("url") }
 
 // Preserve the publisher as the primary source, including when filtering by a cited post.
 internal fun JSONObject.includesPost(network: String? = null): Boolean {

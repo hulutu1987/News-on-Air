@@ -31,6 +31,13 @@ internal object NewsTerminology {
     private val semiconductors = Regex("""(?i)\b(?:semiconductors?|processors?|GPU|Nvidia|microchips?|AI chips?)\b""")
     private val chips = Regex("""(?i)\bchips?\b""")
     private val unrelatedChips = Regex("""(?i)\b(?:poker|casino|gambling|potato|tortilla|chocolate|fish|bargaining)\b""")
+    private val armedContext = Regex("""(?i)\b(?:revolution|bombings?|conflict|missiles?|war|warplanes?|troops|airstrikes?|military|weapons?|combat)\b""")
+    private val nonCombat = Regex("""(?i)\b(?:workers?|unions?|walkouts?|pay|wages?|labou?r|pickets?|protests?|strikers?|industrial action|hunger|lightning|baseball|bowling|boxing|holidays?|weekends?|rail|transport|teachers?|nurses?|pilots?)\b""")
+    private val militaryAction = Regex("""\b(military|precision|missile|drone|aerial|air) strike(s?)\b(?=\s+(?:on|against|targeting|in)\b|[.,!?;:]|$)""", RegexOption.IGNORE_CASE)
+    private val reportedStrikes = Regex("""\b(U\.?S\.?|U\.?K\.?|American|British|Russian|Israeli|Iranian|Ukrainian) strikes(?= (?:on|against) (?:[A-Z]|the military\b))""")
+    private val fighterJets = Regex("""(?i)\bfighter jets?\b""")
+    private val tookOffice = Regex("""(?i)\bswept (him|her|them) (?:to|into) power\b(?![- ](?:plants?|generation|grids?|stations?|supplies|lines?|outages?)\b)""")
+    private val politicalChange = Regex("""(?i)\b(?:revolution|elections?|coup|voters?|ballot|presidency|government)\b""")
 
     fun hasPolicyTerms(line: String) = monetaryPolicy.containsMatchIn(line) && !nonPolicyRate.containsMatchIn(line)
 
@@ -38,6 +45,17 @@ internal object NewsTerminology {
         var result = chamber.replace(line) { match ->
             if (notChamber.containsMatchIn(line.substring(0, match.range.first))) match.value
             else "House of Representatives"
+        }
+        // Give the model a military noun only when the source disambiguates
+        // "strikes". Leave labour actions and ambiguous headlines untouched.
+        if (!nonCombat.containsMatchIn(line)) {
+            result = militaryAction.replace(result) { it.groupValues[1] + " attack" + it.groupValues[2] }
+            if (armedContext.containsMatchIn(line)) {
+                result = reportedStrikes.replace(result) { it.groupValues[1] + " military attacks" }
+            }
+        }
+        if (politicalChange.containsMatchIn(line)) {
+            result = tookOffice.replace(result) { "brought " + it.groupValues[1] + " to political power" }
         }
         if (reserveContext.containsMatchIn(line) && !equities.containsMatchIn(line)) {
             result = fuelRelease.replace(result) { "release of " + it.groupValues[1] + "fuel reserves" }
@@ -70,6 +88,9 @@ internal object NewsTerminology {
 
     fun refine(prepared: String, translated: String): String {
         var result = translated
+        if (fighterJets.containsMatchIn(prepared)) {
+            result = result.replace("战斗机喷气机", "喷气式战斗机").replace("戰鬥機噴氣機", "噴射戰鬥機")
+        }
         if (prepared.contains("legislative package", true)) result = result.replace("立法套餐", "一揽子立法措施")
         if (prepared.contains("modernization act", true)) result = result.replace("现代化行为", "现代化法案")
         if (tradeControls.containsMatchIn(prepared)) {

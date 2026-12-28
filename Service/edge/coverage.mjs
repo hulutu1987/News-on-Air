@@ -66,7 +66,7 @@ export function pageCitations(row,checks,now){
 // Rank first, then test the held slots, same-event routes and the highest
 // ranked illustrated reserves. Check only metadata from the screened inputs.
 // The cache is private, bounded, and tied to the exact URL, title and outlet.
-export async function planReading({stories,candidates,bulletins=[],previous,check,now=Date.now(),holdMs}) {
+export async function planReading({stories,candidates,bulletins=[],previous,check,now=Date.now(),holdMs,events=[]}) {
   const current=new Map(candidates.map(r=>[r.id,r]))
   const seenURLs=new Set(candidates.map(c=>c.url))
   const held=previous?.rows??[]
@@ -197,10 +197,16 @@ export async function planReading({stories,candidates,bulletins=[],previous,chec
   const trending=trendCandidates(priority,now).slice(0,3).flatMap(pages)
   const order=rotation?[...fronts,...trending,...chances.slice(0,16),...alternates.slice(0,6),...chances,...alternates]:
     [...trending.slice(0,warm?4:2),...alternates,...fronts,...chances]
-  await scan(order,Math.max(0,limit-stats.examined))
+  // Check a main route for each high-confidence report before spending
+  // scarce slots on the second and third alternatives of the first one.
+  const leads=events.flatMap(event=>event.ids).map(id=>priority.find(row=>row.id===id)).filter(Boolean)
+  const urgent=leads.filter(row=>!ready(row)).map(pages)
+  const firstPass=urgent.map(options=>options[0]).filter(Boolean)
+  const nextPass=urgent.flatMap(options=>options.slice(1))
+  await scan([...firstPass,...nextPass,...order],Math.max(0,limit-stats.examined))
   // An expiring board can consume a whole quiet cycle. Still use spare
   // capacity for alternate reports, within the same hard 48-page ceiling.
-  if(!rotation)await scan(alternates,Math.min(12,Math.max(0,48-stats.examined)))
+  if(!rotation)await scan([...firstPass,...nextPass,...alternates],Math.min(12,Math.max(0,48-stats.examined)))
   function attach(row){
     delete row.readingSources
     const p=plans.get(digest(row))

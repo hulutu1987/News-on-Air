@@ -16,11 +16,11 @@ struct LiveEdition {
                 && item.editorialCorrection?.verdict != "no"
         }
         let global = topIDs.compactMap { id in candidates.first { $0.id == id } }
-        guard preferEnglish else { return Array(global.prefix(10)) }
+        guard preferEnglish else { return Array(Story.onePerEvent(global).prefix(10)) }
         let english = candidates.filter { (1...10).contains($0.englishRank ?? 0) }
             .sorted { ($0.englishRank ?? 11) < ($1.englishRank ?? 11) }
         let selected = Set(english.map(\.id))
-        return Array((english + global.filter { !selected.contains($0.id) }).prefix(10))
+        return Array(Story.onePerEvent(english + global.filter { !selected.contains($0.id) }).prefix(10))
     }
 
     init(origin: String?, stories incoming: [Story], top: [String], wire: [WireItem]?, now: Date) {
@@ -46,9 +46,10 @@ struct LiveEdition {
             }
             return item
         }
-        let media = Set(stories.lazy.filter { $0.owner == nil }.map(\.id))
+        let media = Dictionary(uniqueKeysWithValues: stories.lazy.filter { $0.owner == nil }.map { ($0.id, $0) })
         var seen = Set<String>()
-        topIDs = Array(top.filter { media.contains($0) && seen.insert($0).inserted }.prefix(10))
+        let ranked = top.filter { seen.insert($0).inserted }.compactMap { media[$0] }
+        topIDs = Story.onePerEvent(ranked).prefix(10).map(\.id)
         self.wire = live ? WireEntry.timeline(
             wire?.filter { isArticle(id: $0.id, url: $0.url) }, fallback: stories, now: now
         ) : []

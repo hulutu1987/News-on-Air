@@ -510,7 +510,7 @@ final class NewsAPI: NSObject, URLSessionTaskDelegate {
         if gateway != nil && ["feed", "session"].contains(path), (300..<500).contains(code) {
             throw CommunityRouting.Failure.denied
         }
-        if code == 422 && path == "editor/photo" { throw APIError.photoUnavailable }
+        if path == "editor/photo" { try Self.requirePhotoReview(response) }
         if code == 429 && (path == "editor/gemma" || path == "editor/photo") { throw APIError.editorLimit }
         if code == 409 && path == "library" { throw APIError.missingPhoto }
         if code == 404 && method == "GET" && path.hasPrefix("stories/") { throw APIError.unavailable }
@@ -520,11 +520,20 @@ final class NewsAPI: NSObject, URLSessionTaskDelegate {
         }
         return (data, response)
     }
+    static func requirePhotoReview(_ response: HTTPURLResponse) throws {
+        if response.statusCode == 422 { throw APIError.photoUnavailable }
+        if (200...299).contains(response.statusCode),
+           response.value(forHTTPHeaderField: "X-OnAir-Photo-Review") != "visual-v1" {
+            throw APIError.photoReviewRequired
+        }
+    }
+
     enum APIError: LocalizedError {
-        case unavailable, expired, missingPhoto, editorLimit, photoUnavailable
+        case unavailable, expired, missingPhoto, editorLimit, photoUnavailable, photoReviewRequired
         var errorDescription: String? {
             switch self {
-            case .photoUnavailable: "This photo could not be assessed or did not pass safety checks. Try a different photo."
+            case .photoUnavailable: "The service couldn’t verify the visible details or confirm that this photo is safe. Your draft is unchanged."
+            case .photoReviewRequired: "The photo service needs an update to verify visual details. Your draft is unchanged."
             case .editorLimit: "Cloud editing has reached its limit. Try again later or use Format and AI proofread."
             case .missingPhoto: "A draft photo needs to be uploaded again."
             case .expired: "Your session has expired. Refresh to reconnect."

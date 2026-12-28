@@ -8,6 +8,7 @@ import {validWire} from './feeds/wire.mjs'
 import {sourceOf} from './safety/portable.mjs'
 import {validReadingSources} from './feeds/reading.mjs'
 import {validText} from './feeds/text.mjs'
+import {markEvents} from './feeds/events.mjs'
 
 // Both readers receive a public, machine-published edition. Recheck the
 // publisher and URL-derived identity instead of trusting the review label
@@ -20,6 +21,8 @@ export function validPublishedEdition(feed) {
       stories.length>160 || s.storyCount!==stories.length || !Array.isArray(top) || top.length!==10 ||
       !validWire(wire,time) || s.wireCount!==wire.length)return false
   const ids=new Set(), posts=new Set()
+  const members=new Map(stories.map(x=>[x?.id,x]))
+  const groups=new Map()
   let home=0, english=0
   for(const row of stories) {
     if(row?.review?.safety!=='passed' || row.review.sourceStatus!=='matched' ||
@@ -27,6 +30,11 @@ export function validPublishedEdition(feed) {
         row.original || readingArticle(row.source,row.url) || (row.imagePublisher && !attributedCover(row)) || typeof row.url!=='string' || row.id!==articleID(row.url) || ids.has(row.id) ||
         !(publicationTime(row.publishedAt)<=time) || sourceOf(row)!=='matched' ||
         !Array.isArray(row.related))return false
+    if(row.eventID!==undefined){
+      const root=members.get(row.eventID)
+      if(!/^feed-[0-9a-f]{24}$/.test(row.eventID)||!root||root.eventID!==row.eventID)return false
+      groups.set(row.eventID,(groups.get(row.eventID)??0)+1)
+    }
     let personal=false
     for(const ref of row.related){
       if(isVoice(ref)){
@@ -41,7 +49,7 @@ export function validPublishedEdition(feed) {
     if(row.readingSources!==undefined&&!validReadingSources(row,time))return false
     ids.add(row.id)
     if(row.ranking?.home) {
-      if(top[home]?.id!==row.id||!Array.isArray(top[home].related)||
+      if(top[home]?.id!==row.id||top[home].eventID!==row.eventID||!Array.isArray(top[home].related)||
           JSON.stringify(top[home].related)!==JSON.stringify(row.related))return false
       if(JSON.stringify(top[home].video)!==JSON.stringify(row.video))return false
       if(JSON.stringify(top[home].readingSources)!==JSON.stringify(row.readingSources))return false
@@ -52,6 +60,13 @@ export function validPublishedEdition(feed) {
       home++
     }
     if(row.englishRank)english++
+  }
+  if([...groups.values()].some(size=>size<2))return false
+  // An external post must never inherit a group from a supplied marker.
+  // Recheck actor, original article and every member of any platform group.
+  if(stories.some(s=>s.platform&&s.eventID)){
+    const actual=markEvents(stories)
+    if(actual.some((s,i)=>s.eventID!==stories[i].eventID))return false
   }
   return home===10 && english===10
 }

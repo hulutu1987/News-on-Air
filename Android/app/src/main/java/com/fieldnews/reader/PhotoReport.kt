@@ -31,6 +31,20 @@ internal fun reportLanguages(locale: Locale): Map<String, String> {
 
 internal const val reportPhotoLimit = 768 * 1024
 
+// Apply this secondary check only when receiving a model suggestion. Reporters
+// can still add independently verified context when editing their own copy.
+private val speculativeEnglish = Regex(
+    """(?i)\b(?:flicker(?:s|ed|ing)?|twinkl(?:e[sd]?|ing)|blink(?:s|ed|ing)?|flash(?:es|ed|ing)|sunrise|sunset|dawn|dusk|likely|presumably|probably|apparently|reportedly|suggests?|because|therefore|yesterday|tomorrow|today|tonight)\b|\b(?:due to|caused by|in order to|appears? to be|seems? to be|rising sun|setting sun)\b"""
+)
+private val speculativeChinese = Regex(
+    """闪烁|閃爍|闪耀|閃耀|闪动|閃動|明灭|明滅|忽明忽暗|日出|日落|夕阳|夕陽|朝阳|朝陽|旭日|黎明|黄昏|黃昏|清晨|傍晚|正在升起|正在落下|可能|推测|推測|疑似|似乎|显然|顯然|据说|據說|据称|據稱|据报道|據報道|由于|由於|因为|因為|导致|導致|为了|為了|引发|引發|今天|昨天|明天|今晚"""
+)
+
+private fun visibleDescription(text: String): Boolean {
+    val words = text.replace(Regex("""\s+"""), " ")
+    return !speculativeEnglish.containsMatchIn(words) && !speculativeChinese.containsMatchIn(words)
+}
+
 // Only the re-encoded bitmap reaches this serializer. Captions, draft text,
 // byline, date, location and other images never form part of the model input.
 internal fun photoReportPayload(jpeg: ByteArray, format: StoryTemplate, language: String, consent: Boolean): JSONObject {
@@ -53,7 +67,11 @@ internal data class PhotoReport(val text: EditorText, val caption: String) {
         fun parse(value: JSONObject, format: StoryTemplate, count: (String) -> Int = String::editorCount): PhotoReport {
             require(value.length() == 3)
             fun read(key: String) = (value.opt(key) as? String)?.trim() ?: error("Missing photo report field")
-            return PhotoReport(EditorText(read("title"), read("body")), read("caption")).also { require(it.valid(format, count)) }
+            val report = PhotoReport(EditorText(read("title"), read("body")), read("caption"))
+            require(report.valid(format, count))
+            if (!listOf(report.text.title, report.text.body, report.caption).all(::visibleDescription))
+                throw ServiceError(422, "The photo does not confirm these details. Your draft is unchanged.")
+            return report
         }
     }
 }

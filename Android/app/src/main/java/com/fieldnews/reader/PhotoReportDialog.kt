@@ -140,10 +140,11 @@ internal fun PhotoReportDialog(
                                 }
                             }
                             Text("Send a compressed copy of this photo, the format and language to Cloudflare Workers AI for Google Gemma to suggest a caption, headline and story?", color = Ink)
+                            SmallNote("Describe visible details only. Do not infer who, where, when, why or what happened.")
                             SmallNote("Image metadata is stripped. This request excludes your text, byline and location. Normal draft sync is separate. Check for sensitive details visible in the photo.")
                         }
                         else -> {
-                            Text("Verify all details against your sources before publishing. Add the location only if confirmed.",
+                            Text("Check each detail against the image. Add verified context yourself.",
                                 fontSize = 14.sp, lineHeight = 20.sp, color = Ink)
                             ReportMetadata(draft.dateline, draft.editedAt, author)
                             ReportField("Photo caption", proposal.caption, 150, 2) {
@@ -173,9 +174,9 @@ internal fun PhotoReportDialog(
                                 try { result = send(photo, language) }
                                 catch (e: CancellationException) { throw e }
                                 catch (e: Exception) {
-                                    failure = when ((e as? ServiceError)?.code) {
+                                    failure = if (e is PhotoReviewUnavailable) e.message else when ((e as? ServiceError)?.code) {
                                         413 -> "This photo is too large. Try cropping it."
-                                        422 -> "This photo could not pass safety review or the scene was unclear. Try another photo."
+                                        422 -> "The photo didn’t pass safety review or the visible details couldn’t be verified. Your draft is unchanged."
                                         429 -> "The AI report limit was reached. Please try later."
                                         else -> "No usable report was returned. Your draft is unchanged."
                                     }

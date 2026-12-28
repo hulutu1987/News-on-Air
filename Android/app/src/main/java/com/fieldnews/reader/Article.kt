@@ -237,6 +237,8 @@ private fun StoryPage(vm: NewsVM, story: JSONObject, back: () -> Unit, verify: (
             val related = story.visibleSources()
             if (related.isNotEmpty()) {
                 Text("Related sources", color = Ink, fontSize = 20.sp, fontWeight = FontWeight.Bold)
+                if (story.publisherEventID() != null)
+                    SmallNote("Open another outlet’s coverage in its original language.")
                 for (item in related) {
                     HorizontalDivider()
                     Row(Modifier.fillMaxWidth().clickable { openWeb(context, vm, item.str("url")) },

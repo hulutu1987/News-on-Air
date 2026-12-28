@@ -1,3 +1,4 @@
+import {groupEdition,linkEvents} from './feeds/events.mjs'
 import {validVideo} from './feeds/video.mjs'
 import {isVoice} from './feeds/voices.mjs'
 import {collectNews} from './feeds/index.mjs'
@@ -52,7 +53,7 @@ export function formatEdition({stories:items, bulletins=[], lastAttemptAt, updat
   const now=publicationTime(updatedAt)
   if (!(now <= Date.now()) || !(publicationTime(lastAttemptAt)<=now) || !Number.isInteger(feedCount) ||
       feedCount<1 || feedCount>feedTotal) throw Error('No usable fetch')
-  const stories=uniqueCovers(items.map(row=>publicStory(row,now)))
+  const stories=linkEvents(groupEdition(uniqueCovers(items.map(row=>publicStory(row,now)))))
   // Leave room for headlines, the wire and the mobile transport envelope.
   // Only whole articles count. Other articles use the on-device reader.
   let remaining=350_000

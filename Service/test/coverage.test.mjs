@@ -291,3 +291,11 @@ test('alternate scans share the rotation limit and add at most twelve checks on 
     assert.ok(stories.every(r=>!r.readingSources||r.readingSources[0].title===r.title))
   }
 })
+
+test('rechecking held pages cannot starve the primary page of a breaking candidate',async()=>{
+  const rows=fixture(), next=rows[10]
+  const previous={since:iso(now-30*60000),rows:rows.slice(0,10)}
+  const reading=await read(rows,[],{previous,events:[{ids:[next.id]}],check:async pages=>pages.map(()=>ok)})
+  assert.ok(reading.ready(next))
+  assert.ok(reading.stats.examined<=48)
+})

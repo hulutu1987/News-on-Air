@@ -1,3 +1,4 @@
+import {namedStrike,revisedStrike} from './breaking.mjs'
 import {articleID} from '../feeds/parse.mjs'
 import {publicationTime} from '../feeds/publication.mjs'
 import {keywords} from '../feeds/rank.mjs'
@@ -76,7 +77,11 @@ function indexFor(rows) {
   for(const row of rows) {
     const e=evidence(row)
     if(!e)continue
-    for(const word of e.words)if(!broad.has(word)) {
+    // A named declaration may otherwise contain only common country and
+    // person names. The synthetic lookup key is never a photo search term.
+    const declaration=revisedStrike(row)
+    const words=declaration?[...e.words,'reading:'+declaration]:e.words
+    for(const word of words)if(!broad.has(word)) {
       if(!index.has(word))index.set(word,[])
       index.get(word).push(e)
     }
@@ -207,6 +212,11 @@ function injuryReport(a,b,summary,names) {
 
 function readingConfidence(a,b){
   const hours=Math.abs(a.date-b.date)/hour
+  if(hours<=1/3 && !a.row.platform && !b.row.platform && !b.roundup){
+    const declaration=namedStrike(a.title)
+    if(declaration && declaration===revisedStrike(b.row))return .95
+    if(declaration && declaration===namedStrike(b.title))return .90
+  }
   const sport=a.row.source==='BBC Sport'&&readingArticle(b.row.source,b.row.url)
   if(hours>(sport?24:12)||disputed.test(a.title)||disputed.test(b.title)||
     /\b(?:live|preview|prediction|quiz|highlights|round-up)\b|\?/i.test(a.title+' '+b.title)||
@@ -276,6 +286,10 @@ function findReports(story,candidates,reading) {
   if(!target||target.roundup)return []
   const index=indexFor(candidates), nearby=new Set(), ranked=[]
   for(const word of target.words)for(const other of index.get(word)??[])nearby.add(other)
+  if(reading){
+    const declaration=namedStrike(target.title)
+    if(declaration)for(const other of index.get('reading:'+declaration)??[])nearby.add(other)
+  }
   for(const other of nearby) {
     const row=other.row
     if(row.id===story.id||row.source===story.source)continue

@@ -218,3 +218,168 @@ test('a revoked cover changes one slot even when a newer replacement arrives mid
   assert.equal(stable.since,previous.since)
   assert.deepEqual(stable.items.slice(0,revised.rows.length),revised.rows)
 })
+
+test('a reviewed emergency lead changes only first place and keeps both clocks on the next publisher',async()=>{
+  const original=stories()
+  // Both lists are identical initially. An off-chart headline has neither
+  // a reserved slot nor a fresh reading verdict in the held publication.
+  for(const [i,r] of original.entries()){
+    delete r.englishRank
+    if(i<10)r.englishRank=i+1
+  }
+  const batch=photoEnv(now)
+  const {items}=await prepare(original.slice(0,10),batch)
+  const prior=snapshot(view(items))
+  const old=prior.rows.map(r=>r.id)
+  const events=[{ids:[original[12].id],key:'quake:japan:7.8',latest:now+5000}]
+  const reading={ready:()=>true}
+  const options={candidates:[],reading,previous:prior,events,now:now+5000}
+  const update=await prepareHome({...options,stories:stories(),photos:photoEnv(now+5000,batch.state)})
+  const home=update.items.filter(r=>r.ranking.home)
+  const english=update.items.filter(r=>r.englishRank).sort((a,b)=>a.englishRank-b.englishRank)
+  assert.equal(update.since,prior.since)
+  assert.equal(update.breakingLead?.id,original[12].id)
+  assert.equal(update.breakingLead.at,stamp(now+5000))
+  assert.deepEqual(home.map(r=>r.id),[original[12].id,...old.slice(1)])
+  assert.deepEqual(english.map(r=>r.id),home.map(r=>r.id))
+  assert.equal(update.items.length,original.length)
+  assert.equal(new Set(update.items.map(r=>r.id)).size,original.length)
+  assert.equal(update.items.find(r=>r.id===old[0]).ranking.home,false)
+  const fresh=photoEnv(now+6000,batch.state)
+  const normal=await prepareHome({...options,stories:stories(),photos:fresh})
+  const published=view(normal.items)
+  published.editionStatus.breakingLead=normal.breakingLead
+  const carried=snapshot(published)
+  assert.ok(completeFront(carried.rows))
+  const again=await prepareHome({...options,previous:JSON.parse(JSON.stringify(carried)),events:[],stories:stories(),
+    now:now+10000,photos:photoEnv(now+10000,fresh.state)})
+  assert.deepEqual(again.breakingLead,carried.breakingLead)
+  assert.equal(again.since,prior.since)
+  assert.deepEqual(again.items.filter(r=>r.ranking.home).map(r=>r.id),home.map(r=>r.id))
+})
+
+test('held placements swap on an existing leader, but rejected and unreadable alerts cannot displace anyone',async()=>{
+  const batch=photoEnv(now)
+  const {items}=await prepare(stories(),batch)
+  const previous=snapshot(view(items))
+  const home=items.filter(r=>r.ranking.home).map(r=>r.id)
+  const before=items.filter(r=>r.englishRank).sort((a,b)=>a.englishRank-b.englishRank).map(r=>r.id)
+  const target=home[6]
+  const options={now:now+1000,candidates:[],previous,reading:{ready:()=>true}}
+  const run=(id,opts={})=>prepareHome({...options,stories:stories(),photos:photoEnv(now+1000,batch.state),
+    events:[{ids:[id],key:'strike:us:iran',latest:now}],...opts})
+  const result=await run(target)
+  const expected=[...home];expected[0]=target;expected[6]=home[0]
+  assert.deepEqual(result.items.filter(r=>r.ranking.home).map(r=>r.id),expected)
+  const after=[...before];after[before.indexOf(target)]=before[0];after[0]=target
+  assert.deepEqual(result.items.filter(r=>r.englishRank).sort((a,b)=>a.englishRank-b.englishRank).map(r=>r.id),after)
+  for(const patch of [{review:{status:'flagged',safety:'passed',sourceStatus:'matched'}},{correction:{verdict:'no'}},
+    {imageRestricted:true},{platform:'X'},{readable:false}]){
+    const rows=stories(),candidate=rows[13]
+    Object.assign(candidate,patch)
+    const blocked=await run(candidate.id,{stories:rows,reading:{ready:r=>r.readable!==false}})
+    assert.equal(blocked.breakingLead,undefined)
+    assert.deepEqual(blocked.items.filter(r=>r.ranking.home).map(r=>r.id),home)
+  }
+})
+
+test('held charts share the English report and exchange just the two event slots with their previous leaders',async()=>{
+  for(const language of ['en','zh']){
+    const rows=stories().slice(0,12)
+    const global=rows[1],english=rows[10]
+    global.ranking.language=language
+    if(language==='zh')global.title='地震最新报道'
+    const batch=photoEnv(now)
+    await batch.attach(rows)
+    const previous=snapshot(view(rows))
+    assert.ok(completeFront(previous.rows))
+    const home=rows.filter(r=>r.ranking.home).map(r=>r.id)
+    const local=rows.filter(r=>r.englishRank).map(r=>r.id)
+    const event={ids:[global.id,english.id],key:'quake:japan:7.8',latest:now}
+    const out=await prepareHome({stories:[],candidates:[],previous,events:[event],now:now+1000,
+      photos:photoEnv(now+1000,batch.state),reading:{ready:()=>true}})
+    assert.equal(out.since,previous.since)
+    assert.equal(out.breakingLead?.id,english.id)
+    assert.ok(completeFront(snapshot(view(out.items)).rows))
+    home[1]=home[0]
+    home[0]=english.id
+    local[8]=local[0]
+    local[0]=english.id
+    assert.deepEqual(out.items.filter(r=>r.ranking.home).map(r=>r.id),home)
+    assert.deepEqual(out.items.filter(r=>r.englishRank).sort((a,b)=>a.englishRank-b.englishRank).map(r=>r.id),local)
+    assert.deepEqual(new Set(out.items.map(r=>r.id)),new Set(rows.map(r=>r.id)))
+    assert.equal(out.items.length,rows.length)
+  }
+})
+
+test('a full topic pool keeps the last urgent report for cover review alongside the video reserve',async()=>{
+  const batch=photoEnv(now)
+  const {items}=await prepare(stories(),batch)
+  const previous=snapshot(view(items))
+  const fresh=Array.from({length:12},(_,i)=>stories(i+1)).flat().slice(0,160)
+  for(const r of fresh)r.publishedAt=stamp(now)
+  const videos=fresh.slice(-9,-1)
+  for(const row of videos)row.video={url:'https://www.bbc.co.uk/videos/'+row.id}
+  const target=fresh.at(-1)
+  const photos=photoEnv(now+1000,batch.state)
+  const out=await prepareHome({stories:fresh,candidates:[],photos,previous,now:now+1000,
+    events:[{key:'quake:japan:7.8',ids:[target.id],latest:now}],reading:{ready:()=>true}})
+  assert.equal(out.items.length,160)
+  assert.equal(out.breakingLead?.id,target.id)
+  assert.equal(out.items[0].englishRank,1)
+  assert.ok(photos.approved(out.items[0]))
+  assert.ok(completeFront(snapshot(view(out.items)).rows))
+  assert.deepEqual(out.items.filter(r=>r.video).map(r=>r.video.url),videos.map(r=>r.video.url))
+})
+
+test('each challenger needs evidence newer than the previous intervention even when the first alert is ineligible',async()=>{
+  const batch=photoEnv(now)
+  const {items}=await prepare(stories(),batch)
+  const previous=snapshot(view(items))
+  const key='quake:japan:7.8'
+  previous.breakingLead={id:previous.rows[0].id,key,at:stamp(now+1000)}
+  const fresh={key:'strike:us:iran',ids:[previous.rows[3].id],latest:now+2000}
+  const run=events=>prepareHome({stories:[],candidates:[],previous,events,now:now+3000,
+    photos:photoEnv(now+3000,batch.state),reading:{ready:()=>true}})
+  const missing={key:'quake:italy:7.3',ids:[stories(1)[0].id],latest:now+2500}
+  for(const latest of [now,now+1000]){
+    const held=await run([missing,{...fresh,latest}])
+    assert.deepEqual(held.breakingLead,previous.breakingLead)
+    assert.deepEqual(held.items,previous.rows)
+  }
+  const promoted=await run([{...fresh,key,ids:[previous.rows[0].id]},fresh])
+  assert.equal(promoted.breakingLead?.id,fresh.ids[0])
+  assert.equal(promoted.breakingLead?.key,fresh.key)
+  assert.equal(promoted.since,previous.since)
+})
+
+test('a recovered publisher original needs its own approved cover and never leaks a spare topic card',async()=>{
+  for(const restricted of [true,false]){
+    const batch=photoEnv(now)
+    const {items}=await prepare(stories(),batch)
+    const previous=snapshot(view(items))
+    const extra=stories(2).slice(-2)
+    for(const row of extra)row.publishedAt=stamp(now)
+    extra[0].imageRestricted=restricted
+    extra[1].imageRestricted=true
+    const event={ids:extra.map(r=>r.id),key:'quake:nepal:7.6',latest:now}
+    const board=await prepareHome({stories:[],candidates:[],previous,events:[event],reserve:extra,
+      photos:photoEnv(now+1000,batch.state),now:now+1000,reading:{ready:()=>true}})
+    assert.equal(board.breakingLead?.id,restricted?undefined:extra[0].id)
+    assert.equal(board.items.some(r=>r.id===extra[1].id),false)
+    assert.equal(board.items.some(r=>r.id===extra[0].id),!restricted)
+    assert.equal(board.since,previous.since)
+  }
+})
+
+test('a regular rotation during the alert uses only one slot for the same event across languages',async()=>{
+  const rows=stories()
+  const ids=[rows[3].id,rows[6].id]
+  const event={ids,key:'quake:japan:7.8',latest:now}
+  const board=await prepareHome({stories:rows,candidates:[],events:[event],now,photos:photoEnv(now),
+    reading:{ready:()=>true}})
+  assert.ok(ids.includes(board.breakingLead?.id))
+  assert.equal(board.items.filter(row=>row.ranking.home && ids.includes(row.id)).length,1)
+  assert.equal(board.items.filter(row=>row.englishRank && ids.includes(row.id)).length,1)
+  assert.ok(completeFront(snapshot(view(board.items)).rows))
+})

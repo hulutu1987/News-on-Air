@@ -42,6 +42,7 @@ private class WriteOnce(body:JSONObject?):RequestBody() {
 }
 
 internal class JsonReply(val json:JSONObject?, val tag:String?=null)
+internal class PhotoReviewUnavailable : IOException("The photo service needs an update. Your draft is unchanged.")
 
 internal fun OkHttpClient.executeJSON(base:String,path:String,method:String,body:JSONObject?,auth:String?,timeout:Long?=null):JSONObject =
     requireNotNull(jsonReply(base,path,method,body,auth,timeout).json)
@@ -68,6 +69,9 @@ internal fun OkHttpClient.jsonReply(base:String,path:String,method:String,body:J
             val detail = runCatching { JSONObject(res.peekBody(8192).string()).str("error") }.getOrNull()
             throw ServiceError(res.code,detail?.takeIf { it.isNotBlank() } ?: "Request failed (${res.code}).")
         }
+        // The old endpoint returned the same three fields without checking the draft against the image.
+        if (path == "editor/photo" && res.headers("X-OnAir-Photo-Review").singleOrNull() != "visual-v1")
+            throw PhotoReviewUnavailable()
         val raw=res.body?.string().orEmpty()
         val parsed=runCatching { JSONObject(raw) }.getOrNull() ?: throw IOException("Unable to read this edition.")
         return JsonReply(parsed, if(feed) res.header("ETag") else null)

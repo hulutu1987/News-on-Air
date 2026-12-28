@@ -63,13 +63,15 @@ internal data class EditionInfo(
 }
 internal fun edition(all:List<JSONObject>, ids:List<String>, english:Boolean):List<JSONObject> {
     val byId=all.associateBy { it.str("id") }
-    val global=ids.mapNotNull {byId[it]}.filter {it.eligible()}.distinctBy {it.canonical()}.take(10)
+    fun List<JSONObject>.uniqueEvents() = distinctBy { it.canonical() }.distinctBy { it.publisherEventID() ?: it.canonical() }
+    val global=ids.mapNotNull {byId[it]}.filter {it.eligible()}.uniqueEvents().take(10)
     if(!english) return global
     val picks=all.filter {it.eligible() && it.ownerId().isBlank() && it.optInt("englishRank") in 1..10}
         .sortedBy {it.optInt("englishRank")}.distinctBy {it.canonical()}
     if(picks.isEmpty()) return global
-    if(picks.first().has("ranking")) return picks.take(10)
-    return (picks+global).distinctBy {it.canonical()}.take(10)
+    // Replace duplicate ranked slots only with another ranked story. Never
+    // turn the reader's personal ordering into a global headline.
+    return (picks+global).uniqueEvents().take(10)
 }
 
 class NewsVM(private val app:Application):AndroidViewModel(app) {

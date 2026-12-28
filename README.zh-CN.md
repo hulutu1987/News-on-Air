@@ -3,12 +3,28 @@
 </p>
 <h1 align="center">News on Air（NoA）</h1>
 <p align="center">浏览全球十大热点，按类别筛选 24 小时快讯，阅读个性化推荐。查看报道来源，或用 Google Gemma 根据照片生成可编辑的新闻初稿。</p>
-<p align="center"><strong><a href="https://github.com/hulutu1987/News-on-Air/releases/download/v1.3.0/News-on-Air-1.3.0.apk">下载 News on Air 1.3.0 安卓安装包 · APK</a></strong> &nbsp; Android 10+ · 71.1 MiB · <a href="https://github.com/hulutu1987/News-on-Air/releases/download/v1.3.0/News-on-Air-1.3.0.apk.sha256">SHA-256</a><br>安装后联网即可阅读，无需配置服务器。<br><a href="iOS/README.md">iPhone 和 iPad · 使用 Xcode 编译和签名</a></p>
-<p align="center"><a href="README.md">English</a> · <a href="https://github.com/hulutu1987/News-on-Air/releases/tag/v1.3.0">1.3.0 发布说明</a> · <a href="docs/screenshots/README.md">图文使用指南</a> · <a href="https://github.com/hulutu1987/News-on-Air/archive/refs/heads/main.zip">下载源码</a> · <a href="Service/SELF_HOSTING.md">自部署</a> · <a href="docs/recommendations.md#中文说明">X 算法融入</a></p>
+<p align="center"><strong><a href="https://github.com/hulutu1987/News-on-Air/releases/download/v1.3.1/News-on-Air-1.3.1.apk">下载 News on Air 1.3.1 安卓安装包 · APK</a></strong> &nbsp; Android 10+ · 71.1 MiB · <a href="https://github.com/hulutu1987/News-on-Air/releases/download/v1.3.1/News-on-Air-1.3.1.apk.sha256">SHA-256</a><br>安装后联网即可阅读，无需配置服务器。<br><a href="iOS/README.md">iPhone 和 iPad · 使用 Xcode 编译和签名</a></p>
+<p align="center"><a href="README.md">English</a> · <a href="https://github.com/hulutu1987/News-on-Air/releases/tag/v1.3.1">1.3.1 发布说明</a> · <a href="docs/screenshots/README.md">图文使用指南</a> · <a href="https://github.com/hulutu1987/News-on-Air/archive/refs/heads/main.zip">下载源码</a> · <a href="Service/SELF_HOSTING.md">自部署</a> · <a href="docs/recommendations.md#中文说明">X 算法融入</a></p>
 
-**从 GitHub 1.2.0 或 1.2.1 升级**　打开新版 APK，点「更新」即可保留原有数据。请勿卸载旧版。GitHub 安装包无法覆盖升级内部测试版。若系统提示签名冲突，请先查看[安卓安装指南](Android/README.md#install-news-on-air)。
+**从 GitHub 1.2.0、1.2.1 或 1.3.0 升级**　打开新版 APK，点「更新」即可保留原有数据。请勿卸载旧版。GitHub 安装包无法覆盖升级内部测试版。若系统提示签名冲突，请先查看[安卓安装指南](Android/README.md#install-news-on-air)。
 
-## 1.3.0 新功能 · AI 识图写稿
+## 1.3.1 · 同一事件，多家来源
+
+浏览兴趣新闻时，同一事件的中英文报道可以合并显示。打开详情查看不同媒体的来源链接。开启自动翻译后，点 **Show original** 查看原文，再点 **Show translation** 返回译文。若正文来自另一家媒体，文末会分别列出正文和标题来源。
+
+<table>
+  <tr>
+    <td width="33%" align="center" valign="top"><a href="docs/screenshots/top-ten.png"><img width="255" src="docs/screenshots/previews/top-ten.jpg" alt="Pixel 9a · 十大头条与封面来源"></a><br><strong>十大头条与封面来源</strong></td>
+    <td width="33%" align="center" valign="top"><a href="docs/screenshots/reader-zh.png"><img width="255" src="docs/screenshots/previews/reader-zh.jpg" alt="Pixel 9a · 自动翻译与原文切换"></a><br><strong>自动翻译与原文切换</strong></td>
+    <td width="33%" align="center" valign="top"><a href="docs/screenshots/reader-source.png"><img width="255" src="docs/screenshots/previews/reader-source.jpg" alt="Pixel 9a · 文末查看实际来源"></a><br><strong>文末查看实际来源</strong></td>
+  </tr>
+</table>
+
+首次翻译可能需要联网下载语言模型，准备期间可以先读原文。
+
+[查看 Pixel 9a 真机截图与测试范围](docs/screenshots/README.md#pixel-131)
+
+## AI 识图写稿
 
 在 **Write** 添加照片，点 **AI report**，选好语言后点 **Send selected photo**。核对生成的图注、标题和正文，再决定只用图注，还是把整篇初稿带入编辑器。
 

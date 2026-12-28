@@ -7,12 +7,47 @@ import UniformTypeIdentifiers
 struct EditorChecks {
     static func main() async throws {
         try checkReports()
+        try checkVisualReview()
         checkText()
         checkParagraphTools()
         await checkSuggestions()
         try await checkStorage()
         await checkPictures()
         print("All editor checks passed.")
+    }
+
+    @MainActor static func checkVisualReview() throws {
+        func review(_ fields: [String: String], _ status: Int = 200) throws {
+            let response = HTTPURLResponse(
+                url: URL(string: "https://example.org/editor/photo")!,
+                statusCode: status, httpVersion: nil, headerFields: fields)!
+            try NewsAPI.requirePhotoReview(response)
+        }
+        try review(["x-onair-photo-review": "visual-v1"])
+        for value in [nil, "old", "visual-v1, visual-v1"] {
+            do {
+                try review(value.map { ["X-OnAir-Photo-Review": $0] } ?? [:])
+                preconditionFailure("Unreviewed proposal accepted")
+            } catch NewsAPI.APIError.photoReviewRequired {}
+        }
+        do {
+            try review(["X-OnAir-Photo-Review": "visual-v1"], 422)
+            preconditionFailure("Rejected image accepted")
+        } catch NewsAPI.APIError.photoUnavailable {}
+        let safe = PhotoReport(caption: "插画中可见密集的灯光", title: "An illustration of Earth",
+                               body: "An orange circle is visible at the horizon.")
+        precondition(!safe.hasInferredDetail && safe.valid(for: .short))
+        for guess in ["地表灯光闪烁", "街燈閃爍", "清晨的阳光", "Twinkling stars",
+                      "A sunrise", "Lights FLASHED", "A likely protest", "Due   to heavy rain"] {
+            for key in [\PhotoReport.caption, \.title, \.body] {
+                var proposal = safe
+                proposal[keyPath: key] = guess
+                precondition(proposal.hasInferredDetail)
+                // Checking AI output must never restrict an author's manual text.
+                precondition(proposal.valid(for: .short))
+            }
+        }
+        print("Passed visual review header, rejection, visible observations, inference in all fields and manual edits.")
     }
 
     static func checkReports() throws {

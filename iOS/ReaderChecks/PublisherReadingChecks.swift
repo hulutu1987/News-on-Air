@@ -158,6 +158,42 @@ extension ReaderChecks {
         }
         print("Passed original newsroom URL checks for Reuters, AP and The Guardian, preserving social post links.")
 
+        let group = "feed-" + String(repeating: "b", count: 24)
+        let localized = try media(["title": "古共中央机关报确认哈瓦那港遭美军袭击", "eventID": group])
+        for (source, actor) in [("Reuters", "reuters.com"), ("AP", "apnews.com"), ("The Guardian", "theguardian.com")] {
+            let headline = "Cuban state media confirms US strikes on Havana port"
+            let post = "https://bsky.app/profile/\(actor)/post/3n5pxa66j6q2o"
+            let article = "https://www.\(actor)/world/news/havana-port"
+            let ref: [String: Any] = ["source": source, "url": article, "title": headline, "original": true]
+            func newsroom(_ fields: [String: Any] = [:], url: String? = nil) throws -> Story {
+                let base: [String: Any] = ["source": source, "platform": "Bluesky", "handle": "@" + actor,
+                                           "eventID": group, "title": headline, "related": [ref]]
+                return try media(base.merging(fields) { _, new in new }, url: url ?? post)
+            }
+            let report = try newsroom()
+            precondition(report.mediaEvent == group && report.isSocial && report.byline == "Bluesky · @" + actor)
+            precondition(report.originalLink?.absoluteString == post && report.visibleSources.first?.url == article)
+            precondition(Story.onePerEvent([localized, report]).map(\.id) == [localized.id])
+            precondition(Story.onePerEvent([report, localized]).map(\.id) == [report.id])
+            precondition(Story.onePerEvent([localized], dismissing: [report.id], all: [report]).isEmpty)
+            for fields: [String: Any] in [
+                ["eventID": NSNull()], ["related": []], ["related": [ref, ref]], ["handle": "@other"],
+                ["platform": "X"], ["title": "Unrelated story"], ["source": "Unknown"],
+                ["related": [ref.merging(["url": "https://\(actor).invalid/world/news"]) { _, new in new }]],
+                ["related": [ref.merging(["original": false]) { _, new in new }]],
+                ["review": ["status": "flagged", "safety": "passed", "sourceStatus": "matched", "reason": ""]],
+                ["review": ["status": "uncertain", "safety": "failed", "sourceStatus": "matched", "reason": ""]],
+                ["review": ["status": "uncertain", "safety": "passed", "sourceStatus": "unknown", "reason": ""]],
+                ["author": ["name": "Reader", "id": "reader"]], ["linkShared": true], ["id": group]
+            ] {
+                let rejected = try newsroom(fields)
+                precondition(rejected.mediaEvent == nil && Story.onePerEvent([localized, rejected]).count == 2)
+            }
+            let wrongPost = try newsroom(url: post + "/more")
+            precondition(wrongPost.mediaEvent == nil)
+        }
+        print("Passed verified newsroom event grouping, source preservation and independent social posts.")
+
         let rights = "https://www.nasa.gov/nasa-brand-center/images-and-media/"
         let text = ["An independent paragraph.", "The next paragraph."]
         let payload: [String: Any] = ["byline":"Writer","license":"NASA Media Usage Guidelines","licenseURL":rights,

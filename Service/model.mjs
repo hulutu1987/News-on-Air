@@ -1,9 +1,11 @@
+import {groupEdition,linkEvents} from './feeds/events.mjs'
 import {setupVideos,publishVideo,preserveDraftClip} from './videos.mjs'
 import {setupRatings,attachRatings} from './ratings.mjs'
 import {validVideo} from './feeds/video.mjs'
 import {schema,visible} from './queries.mjs';
 import { rankScreened } from './feeds/rank.mjs';
-import { validReadingSources } from './feeds/reading.mjs';
+import { archivedReadingSources,validReadingSources } from './feeds/reading.mjs';
+import { validWire } from './feeds/wire.mjs';
 import { articleID } from './feeds/parse.mjs';
 import { validText } from './feeds/text.mjs';
 import { setup, supervisorStatus, recordVote, superviseFeed } from './supervisors.mjs';
@@ -128,6 +130,7 @@ export class CommunityStore {
       applyListing(payload, previous[row.id]);
       delete payload.fullText;
       delete payload.readingSources;
+      delete payload.eventID;
       archive.run(JSON.stringify(payload), row.id);
     }
   }
@@ -135,6 +138,9 @@ export class CommunityStore {
   // Keep archived rows for votes and old reposts. A failed refresh rolls back the entire ranking.
   importNews(items, updatedAt = now(), editionStatus = null, wire = null) {
     if (!Array.isArray(items) || items.length < 10) throw new Error('订阅不足十条，沿用上次榜单。');
+    // Older collectors do not provide event tags. Always rederive them
+    // from the trusted fields before committing a new edition.
+    items = linkEvents(groupEdition(items));
     this.atomic(() => {
       // rank is a membership marker for new rows. Legacy active rows have
       // nonnegative positions and work unchanged until their first refresh.
@@ -160,6 +166,7 @@ export class CommunityStore {
         const review = row.review ? {...row.review} : null;
         if (review) delete review.reviewedAt;
         const payload = JSON.stringify({title, summary, body, topic, region, source, url, imageURL, imageCredit,
+          ...(row.eventID && {eventID:row.eventID}),
           ...(review?.sourceStatus==='matched' && validVideo(row.video,source) && {video:row.video}),
           ...(row.readingSources && validReadingSources(row,Date.parse(updatedAt)) && {readingSources:row.readingSources}),
           ...(row.fullText && validText(row.fullText,row) && {fullText:row.fullText}),
@@ -263,9 +270,11 @@ export class CommunityStore {
   filterReadingSources(reader,rows) {
     attachRatings(this.db,reader,rows);
     const ids=new Set();
+    const eventLink=ref=>ref.url&&(!ref.platform||ref.platform==='Sina'||ref.platform==='Bluesky');
     for(const row of rows) {
       if(row.kind!=='media'||row.correction?.verdict==='no')delete row.readingSources;
       for(const r of row.readingSources??[])ids.add(articleID(r.url));
+      if(row.eventID)for(const ref of row.related??[])if(eventLink(ref))ids.add(articleID(ref.url));
     }
     if(!ids.size)return;
     const hidden=new Set(this.db.prepare(`
@@ -276,6 +285,9 @@ export class CommunityStore {
           OR EXISTS(SELECT 1 FROM reports WHERE userID=? AND storyID=s.id)
           OR EXISTS(SELECT 1 FROM blocks WHERE userID=? AND blocked=s.owner))
     `).all(JSON.stringify([...ids]),reader,reader).map(r=>r.id));
+    for(const row of rows)if(row.eventID&&row.related) {
+      row.related=row.related.filter(ref=>!eventLink(ref)||!hidden.has(articleID(ref.url)));
+    }
     for(const row of rows)if(row.readingSources) {
       row.readingSources=row.readingSources.filter(r=>!hidden.has(articleID(r.url)));
       if(!row.readingSources.length)delete row.readingSources;
@@ -314,9 +326,24 @@ export class CommunityStore {
     return {...result,top:sorted.filter(s=>s.ranking.home),stories:[...members,...sorted]};
   }
 
+  // Resolve only archived media from a complete, live, reviewed wire.
+  // Never replace a current edition's explicit omission of a reading route.
+  archiveLinks(reader,items) {
+    archivedReadingSources(items,()=>{
+      const stamp=this.updatedAt;
+      if(!stamp||this.edition.editionStatus?.lastSuccessAt!==stamp)return [];
+      const wire=this.wire;
+      if(!wire?.length||!validWire(wire,Date.parse(stamp)))return [];
+      const hidden=this.hiddenWireIDs(reader);
+      return wire.filter(item=>!hidden.has(item.id));
+    });
+  }
+
   story(reader, id) {
-    const item = present(this.oneStory.get({ reader, id }),this.listings);
+    const record=this.oneStory.get({ reader, id });
+    const item = present(record,this.listings);
     superviseFeed(this.db,reader,[item]);
+    if(record.rank===null)this.archiveLinks(reader,[item]);
     this.filterReadingSources(reader,[item]);
     return item;
   }
@@ -326,9 +353,11 @@ export class CommunityStore {
   savedStories(reader, ids) {
     if (!ids.length) return new Map();
     const listings = this.listings;
-    const rows = this.db.prepare(visible + ' AND s.id IN (SELECT value FROM json_each($ids))')
-      .all({reader, ids:JSON.stringify(ids)}).map(row=>present(row,listings));
+    const records = this.db.prepare(visible + ' AND s.id IN (SELECT value FROM json_each($ids))')
+      .all({reader, ids:JSON.stringify(ids)});
+    const rows=records.map(row=>present(row,listings));
     superviseFeed(this.db,reader,rows);
+    this.archiveLinks(reader,rows.filter((_,i)=>records[i].rank===null));
     this.filterReadingSources(reader,rows);
     return new Map(rows.map(s=>[s.id,s]));
   }

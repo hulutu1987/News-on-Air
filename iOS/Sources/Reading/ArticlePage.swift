@@ -567,6 +567,10 @@ private struct ArticleDetail: View {
     private func references(_ item: Story) -> some View {
         VStack(alignment: .leading, spacing: 14) {
             Text("Related sources").font(.title3.bold())
+            if item.mediaEvent != nil {
+                Text("Open another outlet’s coverage in its original language.")
+                    .font(.footnote).foregroundStyle(.secondary)
+            }
             ForEach(item.visibleSources, id: \.url) { reference in
                 if let url = NewsAPI.link(reference.url) {
                     Divider()

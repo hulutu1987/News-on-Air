@@ -45,7 +45,8 @@ internal fun matches(story:JSONObject,term:String):Boolean {
     if(term.isBlank()) return true
     return listOf(story.str("title"),topics[story.str("topic")],story.str("topic"),byline(story),story.str("source"),
         regions[story.str("region")],story.str("region"),story.str("summary"),story.str("body"),story.optJSONObject("forwardedBy")?.str("name"))
-        .any { it?.contains(term,ignoreCase=true)==true }
+        .any { it?.contains(term,ignoreCase=true)==true } ||
+        story.visibleSources().any { it.str("source").contains(term, true) || it.str("title").contains(term, true) }
 }
 internal fun from(story:JSONObject,source:String)=when(source) {
     "All sources" -> true
@@ -55,8 +56,8 @@ internal fun from(story:JSONObject,source:String)=when(source) {
     else -> story.matchesPlatform(source)
 }
 // Filtering is stable. The account feed already contains the server's order.
-internal fun List<JSONObject>.interestRows(chosen: Set<String>, active: String, source: String) =
-    filter { it.str("topic") in chosen && (active == "All" || active == it.str("topic")) && from(it, source) }
+internal fun List<JSONObject>.interestRows(chosen: Set<String>, active: String, source: String, dismissed: Set<String> = emptySet()) =
+    discoveryRows(dismissed) { it.str("topic") in chosen && (active == "All" || active == it.str("topic")) && from(it, source) }
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable fun Library(vm:NewsVM,page:String,go:(String)->Unit,back:()->Unit) {
@@ -79,11 +80,11 @@ internal fun List<JSONObject>.interestRows(chosen: Set<String>, active: String, 
         8_000, containsText = true, containsControls = true) ?: 8_000L
     LaunchedEffect(undo) { if (undo != null) { delay(timeout); undo = null } }
     val rows=remember(vm.news,vm.bookmarks,page,term,source,active,chosen,reader,dismissed) { when(page){
-        "search" -> (vm.news+vm.bookmarks).distinctBy {it.str("id")}.filter {matches(it,term.trim())}
+        "search" -> (vm.news+vm.bookmarks).distinctBy {it.str("id")}.discoveryRows(dismissed) {matches(it,term.trim())}
         "posts" -> vm.news.filter { reader.isNotBlank() && it.ownerId()==reader }
         "saved" -> vm.bookmarks
-        else -> vm.news.interestRows(chosen, active, source)
-    }.filterNot { it.str("id") in dismissed && it.dismissibleIn(page) } }
+        else -> vm.news.interestRows(chosen, active, source, dismissed)
+    } }
     val covers=remember(rows) { rows.visibleCovers() }
     Column(Modifier.widthIn(max=750.dp).fillMaxSize()) {
         if(page=="search" || page=="posts" || page=="saved") {

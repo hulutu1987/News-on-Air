@@ -225,15 +225,7 @@ struct SearchPage: View {
         let term = query.trimmingCharacters(in: .whitespacesAndNewlines)
         let visible = Set(store.news.map(\.id))
         let all = store.news + store.saved.filter { !visible.contains($0.id) }
-        return term.isEmpty
-            ? all
-            : all.filter {
-                [
-                    $0.title, topicName($0.topic), $0.byline, regionName($0.region), $0.source, $0.summary, $0.body,
-                    $0.forwardedBy?.name ?? "",
-                ]
-                .contains { $0.localizedCaseInsensitiveContains(term) }
-            }
+        return term.isEmpty ? all : all.filter { $0.matchesSearch(term) }
     }
     var body: some View {
         DiscoverList(stories: results) { empty in
@@ -259,7 +251,7 @@ private struct DiscoverList<Header: View>: View {
 
     var body: some View {
         let hidden = store.dismissedIDs
-        let visible = hidden.isEmpty ? stories : stories.filter { !hidden.contains($0.id) || !$0.canDismiss }
+        let visible = Story.onePerEvent(stories, dismissing: hidden, all: store.news + store.saved)
         List {
             VStack(alignment: .leading, spacing: 14) { header(visible.isEmpty) }
                 .buttonStyle(.plain)

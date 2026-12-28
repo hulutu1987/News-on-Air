@@ -158,6 +158,13 @@ struct Reference: Codable {
     }
 }
 
+// Event IDs identify the same development across languages. They never
+// replace the article ID used for sharing, attribution or saved items.
+private func validEvent(_ id: String?) -> String? {
+    guard let id, id.utf8.count == 29, id.wholeMatch(of: #/feed-[a-f0-9]{24}/#) != nil else { return nil }
+    return id
+}
+
 struct Story: Codable, Identifiable {
     struct Picture: Codable { let url, caption: String }
     let id, title, summary, body, topic, region, publishedAt, source: String
@@ -214,6 +221,39 @@ struct Story: Codable, Identifiable {
     var vote: String?
     var hasReposted: Bool?
     var canonical: String { originalID ?? id }
+    var eventID: String?
+    var mediaEvent: String? {
+        guard let event = validEvent(eventID), canDismiss,
+              review?.sourceStatus == "matched", review?.safety == "passed",
+              review?.status != "flagged", editorialCorrection?.verdict != "no",
+              !isSocial || PublisherPage.verifiedNewsroomEvent(self) else { return nil }
+        return event
+    }
+
+    // Filter topics and sources first, then keep the first ranked eligible
+    // report. A dismissal applies even if its source is outside that filter.
+    static func onePerEvent(_ ranked: [Story], dismissing ids: Set<String> = [], all: [Story] = []) -> [Story] {
+        var seen = ids
+        if !ids.isEmpty {
+            for item in all where ids.contains(item.id) {
+                if let key = item.mediaEvent { seen.insert(key) }
+            }
+        }
+        return ranked.filter { item in
+            if !ids.isEmpty && ids.contains(item.id) && item.canDismiss { return false }
+            guard let key = item.mediaEvent else { return true }
+            return seen.insert(key).inserted
+        }
+    }
+
+    func matchesSearch(_ query: String) -> Bool {
+        if query.isEmpty { return true }
+        if [title, topicName(topic), byline, regionName(region), source, summary, body, forwardedBy?.name ?? ""]
+            .contains(where: { $0.localizedCaseInsensitiveContains(query) }) { return true }
+        return visibleSources.contains {
+            $0.source.localizedCaseInsensitiveContains(query) || $0.title.localizedCaseInsensitiveContains(query)
+        }
+    }
     var canDismiss: Bool {
         (kind == "media" || kind == nil) && owner == nil && submittedBy == nil && originalID == nil
             && linkShared != true
@@ -344,6 +384,11 @@ struct WireItem: Codable {
             ref = try? row?.decode(Reference.self, forKey: .ref)
         }
     }
+    var eventID: String? = nil
+    var mediaEvent: String? {
+        guard voice == nil, platform == nil || platform == "Sina", validEvent(id) != nil else { return nil }
+        return validEvent(eventID)
+    }
     var voice: Voice? = nil
     var priority: String? = nil
     var recommendAlert: Bool? = nil
@@ -375,7 +420,7 @@ struct WireItem: Codable {
         return WireItem(
             id: story.id, title: story.title, summary: story.summary, topic: story.topic, region: story.region,
             source: story.source, url: url, publishedAt: story.publishedAt, platform: nil,
-            handle: nil, language: language)
+            handle: nil, language: language, eventID: story.mediaEvent)
     }
 
     var byline: String {
@@ -428,12 +473,30 @@ struct WireFilter: Equatable {
     }
 
     func visible(in entries: [WireEntry], at now: Date) -> [WireEntry] {
-        entries.filter { matches($0) && (0..<86_400).contains(now.timeIntervalSince($0.date)) }
+        // Keep the original timeline for deep links and for other topic filters.
+        // The newest matching report represents an event. Carry over its most
+        // urgent live alert without reviving an expired breaking banner.
+        var indexes = [String: Int]()
+        var result = [WireEntry]()
+        for row in entries where matches(row) && (0..<86_400).contains(now.timeIntervalSince(row.date)) {
+            guard let event = row.report.mediaEvent else {
+                result.append(row)
+                continue
+            }
+            if let index = indexes[event] {
+                if row.breaking(at: now) { result[index].report.priority = "breaking" }
+                else if row.report.important && !result[index].report.important { result[index].report.priority = "important" }
+            } else {
+                indexes[event] = result.count
+                result.append(row)
+            }
+        }
+        return result
     }
 }
 
 struct WireEntry: Identifiable {
-    let report: WireItem
+    var report: WireItem
     let date: Date
     let url: URL
     var id: String { report.id }
@@ -453,11 +516,15 @@ struct WireEntry: Identifiable {
         entries.sort { $0.date != $1.date ? $0.date > $1.date : $0.id < $1.id }
         var ids = Set<String>(), links = Set<URL>(), titles = Set<String>()
         return entries.filter { entry in
-            let headline = entry.report.title.lowercased().filter { $0.isLetter || $0.isNumber }
-            guard !ids.contains(entry.id), !links.contains(entry.url), !titles.contains(headline) else { return false }
+            guard !ids.contains(entry.id), !links.contains(entry.url) else { return false }
+            // Keep each marked report until after topic filtering. An identical
+            // headline can accompany a later development or a different alert.
+            if entry.report.mediaEvent == nil {
+                let headline = entry.report.title.lowercased().filter { $0.isLetter || $0.isNumber }
+                guard titles.insert(headline).inserted else { return false }
+            }
             ids.insert(entry.id)
             links.insert(entry.url)
-            titles.insert(headline)
             return true
         }
     }

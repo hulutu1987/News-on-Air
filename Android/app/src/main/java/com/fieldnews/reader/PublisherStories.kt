@@ -110,6 +110,34 @@ internal fun JSONObject.readerStories(): List<JSONObject> {
     }.distinctBy { it.str("id") }
 }
 
+// Event IDs describe one development across outlets. They must never replace
+// the article ID used by deep links, ratings, saved items or attribution.
+internal fun JSONObject.publisherEventID(): String? {
+    val event = (opt("eventID") as? String)?.takeIf(wireAlertID::matches) ?: return null
+    return event.takeIf {
+        dismissibleIn("interests") && eligible() &&
+            optJSONObject("review")?.str("sourceStatus") == "matched" &&
+            optJSONObject("review")?.str("status") != "flagged" &&
+            (!isSocial() || PublisherArticle.verifiedNewsroomEvent(this))
+    }
+}
+
+// Dismissal is recorded once. Find the rest of its group before applying
+// search or topic filters, even if the clicked report no longer matches them.
+internal fun List<JSONObject>.discoveryRows(
+    dismissed: Set<String>, include: (JSONObject) -> Boolean
+): List<JSONObject> {
+    val hiddenEvents = if (dismissed.isEmpty()) emptySet() else
+        mapNotNullTo(hashSetOf()) { row -> row.publisherEventID()?.takeIf { row.str("id") in dismissed } }
+    val seen = hashSetOf<String>()
+    return filter { row ->
+        val event = row.publisherEventID()
+        if (row.str("id") in dismissed && row.dismissibleIn("interests")) false
+        else if (event != null && (event in hiddenEvents || event in dismissed)) false
+        else include(row) && (event == null || seen.add(event))
+    }
+}
+
 // Bookmarks and creator posts stay readable outside the publisher edition.
 internal fun JSONObject.currentAt(now: Instant, home: Boolean = false): Boolean {
     if (!canonical().startsWith("feed-")) return !home

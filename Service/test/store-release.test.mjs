@@ -2,6 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {DatabaseSync} from 'node:sqlite'
 import {Accounts} from '../community/accounts.mjs'
+import {articleID} from '../feeds/parse.mjs'
 import {storeEdition,publicAccess,canReadCover,publicNews,initInbox,submitRequest,expireRequests,inbox,resolveRequest,publishedImage,termsVersion} from '../community/release.mjs'
 import {administer} from '../community/admin.mjs'
 
@@ -96,4 +97,95 @@ test('English ranking uses screened English items and the global home flags stay
  assert.deepEqual(result.map(s=>s.ranking.home),items.map(s=>s.ranking.home))
  const prev={homeSince,listings:Object.fromEntries(result.map(row=>[row.id,{englishRank:row.englishRank}]))}
  assert.deepEqual(ordered(publicNews(items.toReversed(),homeSince,prev,now)),ordered(result))
+})
+
+const chart=rows=>rows.filter(r=>r.englishRank).sort((a,b)=>a.englishRank-b.englishRank).map(r=>r.id)
+function breakingEdition(){
+  const now=Date.parse('2026-12-28T08:10:00.000Z'),stamp=new Date(now-3600000).toISOString()
+  const titles=['Island authorities confirm coastal emergency','New library opens at town square',
+    'Astronomers spot rare comet','Ferries resume after storm','Researchers map coral reefs',
+    'Basketball finals end in overtime','Central bank holds rates','Debut novel wins literary prize',
+    'Satellite reaches orbit','Mountain trails reopen for hikers','Museum restores historic painting']
+  const items=titles.map((title,i)=>{
+    const url='https://www.bbc.com/news/articles/abc1234567'+i
+    return {id:articleID(url),url,title,source:i?'Desk '+i:'BBC News',related:[],
+      imageURL:'/media/safe-'+i.toString(16).padStart(64,'0'),imageCredit:'Photographer',imageSourceURL:url,
+      publishedAt:new Date(now-600000).toISOString(),englishRank:i<10?i+1:undefined,
+      ranking:{language:'en',home:i<10,version:3},review:{safety:'passed',sourceStatus:'matched'}}
+  })
+  const previous={homeSince:stamp,listings:Object.fromEntries(items.slice(1).map((s,i)=>[s.id,{englishRank:i+1}]))}
+  const lead={id:items[0].id,key:'world:event-1.2',at:new Date(now).toISOString()}
+  return {items,previous,stamp,now,lead}
+}
+
+test('an eligible collector lead changes only the first held English slot or swaps with its prior slot',()=>{
+  const {items,previous,stamp,now,lead}=breakingEdition()
+  const input=structuredClone(items),prior=items.slice(1).map(s=>s.id)
+  assert.deepEqual(chart(publicNews(items,stamp,previous,now)),prior)
+  const added=publicNews(items,stamp,previous,now,lead)
+  assert.deepEqual(chart(added),[lead.id,...prior.slice(1)])
+  assert.deepEqual(added.map(s=>s.ranking.home),items.map(s=>s.ranking.home))
+  delete previous.listings[prior[6]]
+  previous.listings[lead.id]={englishRank:7}
+  const promoted=chart(publicNews(items,stamp,previous,now,lead))
+  assert.deepEqual(promoted,[lead.id,...prior.slice(1,6),prior[0],...prior.slice(7)])
+  assert.equal(new Set(promoted).size,10)
+  assert.deepEqual(items,input)
+  const next={homeSince:stamp,listings:Object.fromEntries(promoted.map((id,i)=>[id,{englishRank:i+1}]))}
+  assert.deepEqual(chart(publicNews(items,stamp,next,now+60000,lead)),promoted)
+})
+
+test('the breaking lead also overrides a normal vacancy repair, without moving unaffected slots',()=>{
+  const {items,previous,stamp,now,lead}=breakingEdition()
+  const remaining=items.filter((_,i)=>i!==4)
+  const repaired=chart(publicNews(remaining,stamp,previous,now))
+  assert.equal(repaired[3],lead.id)
+  const expected=[...repaired]
+  expected[0]=lead.id
+  expected[3]=repaired[0]
+  assert.deepEqual(chart(publicNews(remaining,stamp,previous,now,lead)),expected)
+})
+
+test('stale, future, untrusted or unqualified promotions leave the ordinary projection unchanged',()=>{
+  const {items,previous,stamp,now,lead}=breakingEdition()
+  const first=items[0]
+  const ordinary=publicNews(items,stamp,previous,now)
+  for(const invalid of [null,{}, {id:'bogus'},{id:items[1].id},{at:'not a date'},
+    {at:new Date(Date.parse(stamp)-1).toISOString()},{at:new Date(now+1).toISOString()},
+    {key:''},{key:'Mixed Case'},{key:'x'.repeat(129)}]){
+    const marker=invalid&&Object.keys(invalid).length?{...lead,...invalid}:invalid
+    assert.deepEqual(publicNews(items,stamp,previous,now,marker),ordinary)
+  }
+  for(const change of [{platform:'Sina'},{englishRank:2},{ranking:{...first.ranking,home:false}},
+    {ranking:{...first.ranking,language:'zh'}},{review:{...first.review,status:'flagged'}},
+    {review:{...first.review,sourceStatus:'unknown'}},{correction:{verdict:'no'}},
+    {imageRestricted:true},{imageURL:'https://example.org/image.jpg'},{imageCredit:'File photo'},
+    {imageSourceURL:items[3].url},{url:items[4].url},{kind:'original'}]){
+    const rows=[{...first,...change},...items.slice(1)]
+    assert.deepEqual(publicNews(rows,stamp,previous,now,lead),publicNews(rows,stamp,previous,now))
+  }
+  const reversed=items.toReversed()
+  assert.deepEqual(publicNews(reversed,stamp,previous,now,lead),publicNews(reversed,stamp,previous,now))
+})
+
+test('a lost slot never displaces another retained article merely to rebalance publishers',()=>{
+  const {items,previous,stamp,now,lead}=breakingEdition()
+  for(const i of [2,5,9])items[i].source='Shared newsroom'
+  const other={...items[4],id:'other',englishRank:undefined,title:'Tourists visit reopened royal palace',source:'Another desk'}
+  const remaining=[...items.filter((_,i)=>i!==4),other]
+  const expected=items.slice(1).map(row=>row.id)
+  expected[3]=expected[0]
+  expected[0]=lead.id
+  assert.deepEqual(chart(publicNews(remaining,stamp,previous,now,lead)),expected)
+})
+
+test('an older public report of the same event provides the swap slot across publishers',()=>{
+  const {items,previous,stamp,now,lead}=breakingEdition()
+  items[0].title='Japan struck by magnitude 7.8 earthquake'
+  items[6].title='Powerful 7.8-magnitude earthquake strikes Japan'
+  lead.key='quake:japan:7.8'
+  const expected=items.slice(1).map(s=>s.id)
+  expected[5]=expected[0]
+  expected[0]=lead.id
+  assert.deepEqual(chart(publicNews(items,stamp,previous,now,lead)),expected)
 })

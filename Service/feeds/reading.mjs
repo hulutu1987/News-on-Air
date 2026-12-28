@@ -3,6 +3,7 @@ import {publicationTime} from './publication.mjs'
 import {sources,readingArticle} from './sources.mjs'
 import {sourceOf,portableRisk,unsafeText,screenPublisherText} from '../safety/portable.mjs'
 import {readingReports} from '../edge/event-match.mjs'
+import {namedStrike,revisedStrike} from '../edge/breaking.mjs'
 
 // Only canonical newsroom pages. Never follow a feed-provided redirect,
 // a reader submission, or an unrelated "related stories" link.
@@ -74,6 +75,43 @@ export function validReadingSources(row,now) {
     distinct.add(ref.source)
   }
   return true
+}
+
+// A retired article never keeps its old body or links. On a detail or
+// bookmark read, offer current publisher links for an attributable statement
+// only. The reader still checks publisher restrictions and completeness at
+// open time. No write to the archive, ranking, or public sharing projection.
+export function archivedReadingSources(rows,loadWire,now=Date.now()){
+  let wire
+  for(const row of rows){
+    if(row.kind!=='media'||row.owner||row.userID||row.platform||row.handle||
+        row.readingSources||row.fullText||typeof row.title!=='string')continue
+    const date=publicationTime(row.publishedAt)
+    if(!(date<=now&&now-date<86400000))continue
+    const statement=namedStrike(row.title)
+    if(!statement)continue
+    const story={...row,kind:undefined}
+    if(!primaryPage(story))continue
+    wire??=loadWire()
+    const current=wire.find(b=>b.id===story.id)
+    if(current&&(current.title!==story.title||current.source!==story.source))continue
+    const candidates=wire.filter(b=>{
+      const stamp=publicationTime(b.publishedAt)
+      return !b.voice&&!b.platform&&!b.kind&&!b.owner&&!b.userID&&
+        stamp<=now&&now-stamp<86400000&&Math.abs(stamp-date)<=1200000&&
+        (revisedStrike(b)===statement||namedStrike(b.title)===statement)
+    })
+    const refs=[]
+    const gap=r=>Math.abs(publicationTime(r.publishedAt)-date)
+    const matches=readingReports(story,screenPublisherText(candidates))
+    for(const other of matches.sort((a,b)=>gap(a)-gap(b))){
+      if(refs.some(r=>r.source===other.source))continue
+      const next=[...refs,reference(other)]
+      if(validReadingSources({...story,readingSources:next},now))refs.push(next.at(-1))
+      if(refs.length===2)break
+    }
+    if(refs.length)row.readingSources=refs
+  }
 }
 
 // The standalone collector has no page-probing workers. Compare each ranked

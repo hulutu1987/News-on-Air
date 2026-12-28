@@ -154,7 +154,7 @@ private fun Masthead(modifier: Modifier) {
                 else if(story.isSocial()) Icon(Icons.Outlined.AlternateEmail,null,Modifier.size(15.dp),Signal)
                 else Box(Modifier.size(6.dp).background(Signal,CircleShape))
                 Text(byline(story),Modifier.weight(1f,false),color=Ink,fontSize=13.sp,lineHeight=17.sp,fontWeight=FontWeight.SemiBold,maxLines=1,overflow=TextOverflow.Ellipsis)
-                val count=story.optJSONArray("related")?.length() ?:0
+                val count = story.visibleSources().size
                 val label=when(story.str("format")) {"long"->"Feature";"short"->"Brief";"medium"->"Report";else->null}
                 if(label!=null) Text(label,color=Signal,fontSize=13.sp)
                 else if(count>0) Text("+$count more",color=Muted,fontSize=13.sp)

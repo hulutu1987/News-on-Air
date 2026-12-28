@@ -1,6 +1,9 @@
 package com.fieldnews.reader
 
 import kotlinx.coroutines.runBlocking
+import okhttp3.Protocol
+import okhttp3.Response
+import okhttp3.ResponseBody.Companion.toResponseBody
 import org.json.JSONObject
 import org.junit.Assert.*
 import org.junit.Test
@@ -20,6 +23,44 @@ class PhotoReportTest {
         .put("body", "Two trains stand at a station.\nTravelers wait near a sign.")
         .put("caption", "Travelers on a platform")
     private fun proposal() = PhotoReport.parse(response(), draft.format, count)
+
+    @Test fun onlyTheReviewedPhotoServiceCanReturnAnInitialSuggestion() {
+        fun answer(headers: List<String>, path: String = "editor/photo", status: Int = 200): JSONObject {
+            val client = serviceClient().addInterceptor { chain ->
+                Response.Builder().request(chain.request()).protocol(Protocol.HTTP_1_1)
+                    .code(status).message("Response")
+                    .apply { for (value in headers) addHeader("X-OnAir-Photo-Review", value) }
+                    .body(response().toString().toResponseBody()).build()
+            }.build()
+            return client.executeJSON("https://example.org", path, "POST", JSONObject(), "session")
+        }
+        for (headers in listOf(emptyList(), listOf("pending"), listOf("visual-v1", "visual-v1"))) {
+            assertThrows(PhotoReviewUnavailable::class.java) { answer(headers) }
+        }
+        assertEquals(422, assertThrows(ServiceError::class.java) { answer(emptyList(), status = 422) }.code)
+        assertEquals(proposal(), PhotoReport.parse(answer(listOf("visual-v1")), draft.format, count))
+        assertNotNull(answer(emptyList(), "editor/gemma"))
+    }
+
+    @Test fun initialPhotoTextRejectsInferenceWithoutRestrictingHumanEdits() {
+        val visible = JSONObject().put("title", "地球太空视角插画")
+            .put("caption", "地表可见密集的黄色光点。").put("body", "地平线附近有一个橙色圆形光源。")
+        val report = PhotoReport.parse(visible, draft.format, count)
+        val human = report.copy(text = EditorText("Verified at sunrise", "The reporter confirmed this today."))
+        assertEquals(human.text, draft.applyReport(photo.id, human, false, count).text)
+        for (field in listOf("caption", "title", "body")) {
+            for (inference in listOf("地表灯光闪烁。", "城市燈光閃爍", "这是日出", "可能是巴黎", "他们为了返乡",
+                "City lights are flickering", "Sunset in Paris", "Caused by a strike", "They appear to be traveling",
+                "She is reportedly the winner", "It happened today", "Due   to a power cut")) {
+                val error = assertThrows(ServiceError::class.java) {
+                    PhotoReport.parse(response().put(field, inference), draft.format, count)
+                }
+                assertEquals(422, error.code)
+            }
+        }
+        assertEquals("Old title", draft.text.title)
+        assertEquals("Existing caption", draft.photos.last().caption)
+    }
 
     @Test fun oneConsentedPhotoAndTwoOptionsOnly() {
         for (format in StoryTemplate.entries) {

@@ -317,6 +317,18 @@ struct PhotoReport: Decodable, Equatable {
 
     var manuscript: Manuscript { Manuscript(title: title, body: body).trimmed }
     var cleanCaption: String { caption.trimmingCharacters(in: .whitespacesAndNewlines) }
+
+    // Additional guard for machine-generated text only. The service checks
+    // the image itself. Writers may add their independently verified context.
+    var hasInferredDetail: Bool {
+        let text = [caption, title, body].joined(separator: "\n")
+            .precomposedStringWithCompatibilityMapping
+            .split(whereSeparator: \.isWhitespace).joined(separator: " ")
+        let english = #"(?i)\b(?:flicker(?:s|ed|ing)?|twinkl(?:e[sd]?|ing)|blink(?:s|ed|ing)?|flash(?:es|ed|ing)|sunrise|sunset|dawn|dusk|likely|presumably|probably|apparently|reportedly|suggests?|because|therefore|yesterday|tomorrow|today|tonight)\b|\b(?:due to|caused by|in order to|appears? to be|seems? to be|rising sun|setting sun)\b"#
+        let chinese = "闪烁|閃爍|闪耀|閃耀|闪动|閃動|明灭|明滅|忽明忽暗|日出|日落|夕阳|夕陽|朝阳|朝陽|旭日|黎明|黄昏|黃昏|清晨|傍晚|正在升起|正在落下|可能|推测|推測|疑似|似乎|显然|顯然|据说|據說|据称|據稱|据报道|據報道|由于|由於|因为|因為|导致|導致|为了|為了|引发|引發|今天|昨天|明天|今晚"
+        return text.range(of: english, options: .regularExpression) != nil
+            || text.range(of: chinese, options: .regularExpression) != nil
+    }
     var validCaption: Bool {
         !cleanCaption.isEmpty && cleanCaption.count <= ComposerDraft.maximumCaption
             && cleanCaption.range(of: #"[\x00-\x08\x0B\x0C\x0E-\x1F\x7F\u202A-\u202E\u2066-\u2069]"#,

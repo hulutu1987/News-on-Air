@@ -6,6 +6,34 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class StoryTranslationTest {
+    @Test fun politicalPowerIsDistinctFromElectricity() {
+        assertEquals("The election brought her to political power.",
+            NewsTerminology.prepare("The election swept her to power."))
+        assertEquals("A revolution brought him to political power",
+            NewsTerminology.prepare("A revolution swept him to power"))
+        for (text in listOf("The government restored power to homes", "The flood swept them into power lines")) {
+            assertEquals(text, NewsTerminology.prepare(text))
+        }
+    }
+
+    @Test fun militaryStrikesNeedContextAndKeepTheSource() = runBlocking {
+        val excerpt = "From a revolution to the latest US strikes on Havana"
+        val prepared = "From a revolution to the latest US military attacks on Havana"
+        assertEquals(prepared, NewsTerminology.prepare(excerpt))
+        assertEquals(excerpt, HeadlineTranslation.translate(excerpt) { it })
+        assertEquals("U.S. military attacks against a base",
+            NewsTerminology.prepare("U.S. military strikes against a base"))
+        assertEquals("美军喷气式战斗机", NewsTerminology.refine("US fighter jets", "美军战斗机喷气机"))
+    }
+
+    @Test fun otherStrikesKeepTheirMeaning() {
+        for (text in listOf("US strikes on Monday", "US strikes on Labor Day amid conflict over wages",
+            "Union workers call strikes at a military base", "The military strikes a deal",
+            "Lightning strikes on a military airfield", "US strikes out in baseball")) {
+            assertEquals(text, NewsTerminology.prepare(text))
+        }
+    }
+
     @Test fun sentencingRequestsPreserveDurationAndDoNotImplyAVerdict() = runBlocking {
         val terms = mapOf("Federal prosecutor" to "联邦检察官", "city mayor" to "市长", "Prosecutors" to "检方")
         assertEquals("联邦检察官要求对在押的市长判处18年监禁",

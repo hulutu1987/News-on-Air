@@ -100,9 +100,9 @@ struct LiveWire: View {
                 }
                 guard !Task.isCancelled, store.wireTarget == id else { return }
                 if let entry = store.wire.first(where: { $0.id == id && Date().timeIntervalSince($0.date) < 86400 }) {
-                    // A push or deep link can refer to a hidden topic. Open it
-                    // without changing the saved choices or repopulating the feed.
-                    if !store.wireFilter.matches(entry) {
+                    // A push can reference a filtered topic or a different
+                    // source for the same event. Open that exact report.
+                    if !store.liveReports.contains(where: { $0.id == id }) {
                         linkedReport = entry
                         store.wireTarget = nil
                         return

@@ -63,7 +63,8 @@ private fun WireContent(vm: NewsVM, target: String?, consumed: () -> Unit) {
     val fallback = if (wire == null) vm.news else emptyList()
     val all = remember(wire, fallback, now) { wireEdition(wire, fallback, now) }
     val selected = vm.liveTopics
-    val entries = remember(all, selected) { all.matchingLiveTopics(selected) }
+    val grouped = remember(all) { all.matchingLiveTopics(emptySet()) }
+    val entries = remember(all, selected) { if (selected.isEmpty()) grouped else all.matchingLiveTopics(selected) }
     var outside by rememberSaveable(vm.storageKey) { mutableStateOf<String?>(null) }
     val language = rememberWireLanguage(vm, entries.isNotEmpty() || outside != null)
     val latest = entries.firstOrNull()
@@ -96,7 +97,7 @@ private fun WireContent(vm: NewsVM, target: String?, consumed: () -> Unit) {
         if (target == null) return@LaunchedEffect
         // A direct link or notification for another topic opens by itself. Do not
         // change the reader's filter or let an unrelated update into its counts.
-        outside = all.firstOrNull { it.id == target && it !in entries }?.id
+        outside = if (entries.none { it.id == target }) all.firstOrNull { it.id == target }?.id else null
         if (outside != null) {
             consumed()
             return@LaunchedEffect
@@ -145,7 +146,7 @@ private fun WireContent(vm: NewsVM, target: String?, consumed: () -> Unit) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Box(Modifier.weight(1f), contentAlignment = Alignment.CenterStart) {
                     if (language.target != null) WireLanguageButton(language)
-                    else Text(if (selected.isEmpty()) "English · Local time" else "${entries.size} of ${all.size} · Local time",
+                    else Text(if (selected.isEmpty()) "English · Local time" else "${entries.size} of ${grouped.size} · Local time",
                         fontSize = 12.sp, color = secondary)
                 }
                 TextButton(onClick = vm::refresh, enabled = !vm.refreshing, contentPadding = PaddingValues(0.dp),
@@ -200,7 +201,7 @@ private fun WireContent(vm: NewsVM, target: String?, consumed: () -> Unit) {
                             Text(stories.first().publishedAt.formatLocal("EEE, MMM d"), color = secondary, fontSize = 12.sp)
                             HorizontalDivider(Modifier.weight(1f), color = ink.copy(alpha = .2f))
                             if (language.target != null) {
-                                val count = if (selected.isEmpty()) "" else "${entries.size} of ${all.size} · "
+                                val count = if (selected.isEmpty()) "" else "${entries.size} of ${grouped.size} · "
                                 Text(count + "Local time", fontSize = 12.sp, color = secondary)
                             }
                         }

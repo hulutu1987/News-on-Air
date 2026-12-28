@@ -97,6 +97,24 @@ internal data class PublisherArticle(
             "comment", "comments", "community", "post", "posts", "social", "login", "signin", "account",
             "redirect", "proxy", "share", "api", "feed", "go", "out")
         private val actors = mapOf("Reuters" to "reuters.com", "AP" to "apnews.com", "The Guardian" to "theguardian.com")
+        private val newsroomSites by lazy { JSONObject(actors.mapValues { listOf(it.value) }) }
+        private val postKey = Regex("[A-Za-z0-9_-]{3,64}")
+
+        // Reuse the reader's URL, publisher identity and review checks. Leave the
+        // original post, attribution and reading routes untouched.
+        fun verifiedNewsroomEvent(story: JSONObject): Boolean {
+            if (story.str("platform") != "Bluesky") return false
+            val actor = actors[story.str("source")] ?: return false
+            val post = story.str("url").removePrefix("https://bsky.app/profile/$actor/post/")
+            if (!postKey.matches(post)) return false
+            val original = story.optJSONArray("related").objects().singleOrNull { it.opt("original") == true }
+                ?: return false
+            if (original.str("source") != story.str("source") || original.str("title") != story.str("title") ||
+                !original.isNull("platform") || !original.isNull("handle") || !original.isNull("publishedAt")) return false
+            val article = from(story, newsroomSites) ?: return false
+            return (article.url.host == actor || article.url.host == "www.$actor") &&
+                article.url.query == null && article.url.fragment == null
+        }
         // These feeds supply only collector-matched sports reports. Keep each
         // accepted URL fixed during the request, including across HTTP redirects.
         private val sportReports = mapOf(

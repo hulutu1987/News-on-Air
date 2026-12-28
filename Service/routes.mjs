@@ -46,7 +46,10 @@ export async function route(store, req, path, moderate) {
       const hidden=store.hiddenWireIDs(reader), now=Date.now();
       const live=wire.filter(item=>!hidden.has(item.id) && inWindow(item.publishedAt,now));
       const visible=new Set(live.map(item=>item.id));
-      feed.wire=live.filter(item=>!item.voice||visible.has(item.voice.id));
+      // Keep stored bulletins unchanged for moderation, alerts and permalinks.
+      const events=new Map(feed.stories.filter(x=>x.kind==='media'&&x.eventID).map(x=>[x.id,x.eventID]));
+      feed.wire=live.filter(item=>!item.voice||visible.has(item.voice.id)).map(item=>
+        !item.voice&&events.has(item.id)? {...item,eventID:events.get(item.id)}:item);
       if(feed.editionStatus) feed.editionStatus.wireCount=feed.wire.length;
     }
     return {...feed,platforms:[{platform:'Sina',configured:true,mode:'public'}, ...platformStatus()]};

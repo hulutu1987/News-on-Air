@@ -50,7 +50,7 @@ struct PhotoReportSheet: View {
                     Section {
                         image(photo)
                         if let report = Binding($suggestion) {
-                            Text("Check the scene against the photo and verify facts independently before publishing.")
+                            Text("Check each detail against the image. Add verified context yourself.")
                                 .font(.footnote).foregroundStyle(.secondary)
                             TextField("Photo caption", text: report.caption, axis: .vertical)
                                 .accessibilityIdentifier("report.caption")
@@ -126,6 +126,8 @@ struct PhotoReportSheet: View {
                 }
             }.disabled(request != nil)
             Text("Draft a caption, headline and \(original.format.label.lowercased()) of up to \(original.format.limit) characters from what’s visible.")
+            Text("Describe visible details only. Do not infer who, where, when, why or what happened.")
+                .font(.footnote).foregroundStyle(.secondary)
             Text("Send a compressed copy of this photo to Google Gemma on Cloudflare with the language and format? The AI request excludes location metadata, your other photos, draft text and account details.")
             Text("Avoid private images. You can review and edit everything before use.")
                 .font(.footnote).foregroundStyle(.secondary)
@@ -212,7 +214,10 @@ struct PhotoReportSheet: View {
                 try Task.checkCancellation()
                 guard current, client === store.api, store.syncKey == account else { return }
                 guard output.valid(for: original.format) else { throw URLError(.cannotParseResponse) }
+                guard !output.hasInferredDetail else { throw NewsAPI.APIError.photoUnavailable }
                 suggestion = output
+            } catch NewsAPI.APIError.photoReviewRequired {
+                failure = NewsAPI.APIError.photoReviewRequired.localizedDescription
             } catch NewsAPI.APIError.photoUnavailable {
                 failure = NewsAPI.APIError.photoUnavailable.localizedDescription
             } catch NewsAPI.APIError.editorLimit {

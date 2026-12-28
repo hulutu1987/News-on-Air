@@ -19,7 +19,8 @@ internal data class WireItem(
     val region: String, val source: String, val url: String, val publishedAt: Instant,
     val platform: String = "", val handle: String = "",
     val priority: WirePriority = WirePriority.Normal,
-    val voice: WireVoice? = null
+    val voice: WireVoice? = null,
+    val eventID: String? = null
 ) {
     fun hiddenBy(ids: Set<String>) = id in ids || voice?.id in ids
     val brief get() = displayBrief(summary, source, topic)
@@ -28,6 +29,7 @@ internal data class WireItem(
         .put("topic", topic).put("region", region).put("source", source).put("url", url)
         .put("publishedAt", publishedAt.toString()).put("platform", platform).put("handle", handle)
         .put("priority", priority.code).apply { voice?.let { put("voice", it.json()) } }
+        .apply { eventID?.let { put("eventID", it) } }
 }
 
 private val wireSpacing = Regex("\\s+")
@@ -72,9 +74,14 @@ internal fun parseWireItem(row: JSONObject, legacy: Boolean): WireItem? {
             ref.url != row.str("url") || ref.publishedAt != published) return null
         WireVoice(article, ref)
     }
+    val platform = row.line("platform")
+    val event = (row.opt("eventID") as? String)?.takeIf {
+        voice == null && (platform.isEmpty() || platform == "Sina") &&
+            wireAlertID.matches(id) && wireAlertID.matches(it)
+    }
     return WireItem(id, title, summary, row.line("topic"), row.line("region"), source,
-        url.toString(), published, row.line("platform"), row.line("handle"),
-        if (voice == null) WirePriority.parse(row.line("priority")) else WirePriority.Normal, voice)
+        url.toString(), published, platform, row.line("handle"),
+        if (voice == null) WirePriority.parse(row.line("priority")) else WirePriority.Normal, voice, event)
 }
 
 // An empty wire is authoritative. Falling back on it can restore a withdrawn story.
@@ -93,8 +100,19 @@ internal fun Set<String>.togglingLiveTopic(topic: String?): Set<String> = when {
     else -> this + topic
 }
 
-internal fun List<WireItem>.matchingLiveTopics(selected: Set<String>): List<WireItem> =
-    if (selected.isEmpty()) this else filter { (it.topic.ifBlank { "国际" }) in selected }
+// Keep the raw rows for notification links. Collapse only within the current
+// filter, retaining the newest entry and the strongest still-active priority.
+internal fun List<WireItem>.matchingLiveTopics(selected: Set<String>): List<WireItem> {
+    val first = hashMapOf<String, Int>()
+    val rows = ArrayList<WireItem>(size)
+    for (item in this) {
+        if (selected.isNotEmpty() && item.topic.ifBlank { "国际" } !in selected) continue
+        val index = item.eventID?.let { first.putIfAbsent(it, rows.size) }
+        if (index == null) rows.add(item)
+        else if (item.priority > rows[index].priority) rows[index] = rows[index].copy(priority = item.priority)
+    }
+    return rows
+}
 
 internal fun wireEdition(wire: List<WireItem>?, stories: List<JSONObject>, now: Instant): List<WireItem> {
     val source = wire ?: stories.mapNotNull { parseWireItem(it, legacy = true) }
@@ -107,11 +125,13 @@ internal fun wireEdition(wire: List<WireItem>?, stories: List<JSONObject>, now: 
             it.copy(priority = WirePriority.Important) else it }
         .sortedWith(compareByDescending<WireItem> { it.publishedAt }.thenBy { it.id })
         .filter { entry ->
-            val headline = entry.title.lowercase(Locale.ROOT).replace(wirePunctuation, "")
+            // Marked rows can have identical text but different topics, alert
+            // priorities or follow-ups. Keep these until after topic filtering.
+            val headline = if (entry.eventID == null) entry.title.lowercase(Locale.ROOT).replace(wirePunctuation, "") else null
             val link = entry.url.substringBefore('#').trimEnd('/')
-            if (entry.id in ids || headline in headlines || link in links) false else {
+            if (entry.id in ids || (headline != null && headline in headlines) || link in links) false else {
                 ids += entry.id
-                headlines += headline
+                if (headline != null) headlines += headline
                 links += link
                 true
             }

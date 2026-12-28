@@ -127,6 +127,7 @@ const newscycle = 30 * minute
 const places = new Set('unitedstates china russia ukraine uk iceland egypt sudan japan europe germany france india iran israel gaza lebanon beirut serbia taiwan kerch crimea chad kyiv moscow islamabad pakistan cuba'.split(' '))
 const events = new Set(['earthquake','explosion','flood','election','sanction','wedding','arrest','ceasefire'])
 function sameEvent(a,b) {
+  if(a.row.eventID && a.row.eventID===b.row.eventID)return true
   if(a.links.some(link=>b.links.includes(link))) return true
   if (match(a,b) || a.headline===b.headline) return true
   // A screened companion headline can bridge differently worded titles.
@@ -255,7 +256,7 @@ function score(entries, activity) {
 
 // A greedy choice updates the marginal value of the next story. Soft penalties
 // yield to a sufficiently new event. Hard limits relax only to fill an edition.
-function choose(entries, preferEnglish, preferred=[], storeEnglish=false) {
+function choose(entries, preferEnglish, preferred=[], storeEnglish=false, heldCount=0) {
   const seen=new Map(), picked=[], excluded=new Set()
   const count=k=>seen.get(k)??0
   const hot=entries.some(e=>e.row.ranking?.version===3)
@@ -274,7 +275,11 @@ function choose(entries, preferEnglish, preferred=[], storeEnglish=false) {
       const [p,n,t,r]=e.keys
       const capped=count(p)>=2 || (n && count(n)>=2)
       const en=preferEnglish && !e.disputed && e.tier===0 && (e.age<=30 || hot && e.row.ranking?.trendBoost>=15) && e.language==='en'
-      const bucket=storeEnglish&&capped ? Infinity : e.preferred>=0 ? e.preferred-preferred.length :
+      // On a partial repair respect the existing eligible slots before
+      // applying desk diversity to replacements. Same-event exclusions
+      // still apply, even between two previously held reports.
+      const held=e.preferred>=0 && e.preferred<heldCount
+      const bucket=storeEnglish&&capped&&!held ? Infinity : e.preferred>=0 ? e.preferred-preferred.length :
         e.tier*3 + (capped?2:en?0:1)
       // Prefer a comparable story from another region after two selections.
       // 'Global' describes no single region. Do not force a regional quota.
@@ -378,10 +383,10 @@ export function rankScreened(items,now=Date.now(),limit=160,activity) {
 
 // Fill a partial English edition using the same event, source and region
 // rules. Keep previously published slots ahead of new collector choices.
-export function englishLeads(stories,now,preferred) {
+export function englishLeads(stories,now,preferred,heldCount=0) {
   const entries=stories.map(row=>entry(row,now))
   score(entries)
-  return choose(entries,true,preferred,true).map(e=>e.row.id)
+  return choose(entries,true,preferred,true,heldCount).map(e=>e.row.id)
 }
 
 // Keep pictured leaders in their original order. Fill only vacant slots with

@@ -341,7 +341,9 @@ export class Community extends DurableObject {
         checkSession()
         const report=await photoReport(this.env,store,user,ip,input,checkSession)
         checkSession()
-        return result(report)
+        // Preserve the three-string payload for installed readers. Only a
+        // successfully reviewed suggestion carries the visual review header.
+        return Response.json(report,{headers:{...common,'X-OnAir-Photo-Review':'visual-v1'}})
       }
       if(path==='/editor/gemma'){
         check(method==='POST','Use POST for editing.',405)

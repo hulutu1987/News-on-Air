@@ -160,6 +160,21 @@ struct PublisherPage: Hashable, Sendable {
     }()
     private static let newsrooms = ["Reuters": "reuters.com", "AP": "apnews.com", "The Guardian": "theguardian.com"]
 
+    // An event marker alone cannot turn a social post into a newsroom report.
+    // Use the article reader's checks without fetching a page or changing the post.
+    static func verifiedNewsroomEvent(_ story: Story) -> Bool {
+        guard story.platform == "Bluesky", let actor = newsrooms[story.source], let post = story.url else { return false }
+        let prefix = "https://bsky.app/profile/\(actor)/post/"
+        guard post.hasPrefix(prefix), post.dropFirst(prefix.count).wholeMatch(of: #/[A-Za-z0-9_-]{3,64}/#) != nil,
+              let original = story.related.first(where: { $0.original == true }),
+              original.source == story.source, original.title == story.title,
+              original.platform == nil, original.handle == nil, original.publishedAt == nil,
+              let report = PublisherPage(story, sites: [story.source: [actor]]),
+              let host = report.url.host, host == actor || host == "www." + actor,
+              report.url.query == nil, report.url.fragment == nil else { return false }
+        return story.related.filter { $0.original == true }.count == 1
+    }
+
     let id, lead: String
     let primary: ReportAddress
     let alternatives: [ReportAddress]

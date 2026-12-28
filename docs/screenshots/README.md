@@ -2,11 +2,41 @@
 
 # News on Air (NoA) · App tour / 使用图解
 
-[English](../../README.md) · [简体中文](../../README.zh-CN.md) · [Android 1.3.0 APK / 安卓安装包](https://github.com/hulutu1987/News-on-Air/releases/download/v1.3.0/News-on-Air-1.3.0.apk) · [Logo and screenshots / 图标与截图下载](https://github.com/hulutu1987/News-on-Air/releases/download/v1.3.0/News-on-Air-Logo-and-Screenshots.zip)
+[English](../../README.md) · [简体中文](../../README.zh-CN.md) · [Android 1.3.1 APK / 安卓安装包](https://github.com/hulutu1987/News-on-Air/releases/download/v1.3.1/News-on-Air-1.3.1.apk) · [Logo and screenshots / 图标与截图下载](https://github.com/hulutu1987/News-on-Air/releases/download/v1.3.1/News-on-Air-Logo-and-Screenshots.zip)
 
-Select a screenshot to open the full capture. **Top 10** shows News on Air 1.2.1 on a Pixel 9a. Earlier Android and iPhone screens may show the original name, onAir.
+Select a screenshot to open the full capture. **Top 10** shows News on Air 1.3.1 on a Pixel 9a. Earlier Android and iPhone screens may show the original name, onAir.
 
-点击截图可查看原图。**十大头条**来自 Pixel 9a 上的 News on Air 1.2.1。较早的安卓和 iPhone 截图中仍可看到旧名 onAir。
+点击截图可查看原图。**十大头条**来自 Pixel 9a 上的 News on Air 1.3.1。较早的安卓和 iPhone 截图中仍可看到旧名 onAir。
+
+<a id="pixel-131"></a>
+## News on Air 1.3.1 · Reading on Pixel 9a / 安卓真机阅读
+
+**Android 17** · The screenshots show a separately installed build of the release code connected to the hosted service. Select **Show original** to compare the publisher’s language. For coverage supplied by a second newsroom, **Read original** opens the article and **Headline source** links to the outlet that supplied the headline.
+
+手机使用 Android 17。以下截图来自独立包名的 1.3.1 实测版，使用正式版阅读代码，连接现有云服务。点 **Show original** 对照原文。若正文改由同一事件的其他媒体提供，文末的 **Read original** 打开正文来源，**Headline source** 打开标题来源。
+
+<table>
+  <tr>
+    <td width="50%" align="center" valign="top"><a href="top-ten.png"><img width="255" src="previews/top-ten.jpg" alt="Pixel 9a · Top 10 · 十大头条"></a><br><strong>Top 10 · 十大头条</strong></td>
+    <td width="50%" align="center" valign="top"><a href="reader-zh.png"><img width="255" src="previews/reader-zh.jpg" alt="Pixel 9a · Auto translation · 自动翻译"></a><br><strong>Auto translation · 自动翻译</strong></td>
+  </tr>
+  <tr>
+    <td width="50%" align="center" valign="top"><a href="reader-en.png"><img width="255" src="previews/reader-en.jpg" alt="Pixel 9a · Original · 英文原文"></a><br><strong>Original · 英文原文</strong></td>
+    <td width="50%" align="center" valign="top"><a href="reader-source.png"><img width="255" src="previews/reader-source.jpg" alt="Pixel 9a · Article credit · 正文与标题出处"></a><br><strong>Article credit · 正文与标题出处</strong></td>
+  </tr>
+</table>
+
+**First translation** · Keep the app online while Android prepares its language model. Our Pixel 9a translated all 29 paragraphs of a lead story and 32 paragraphs of a second report supplied by another publisher. Check names and quotes against the original.
+
+**首次翻译**　Android 准备语言模型时请保持联网。Pixel 9a 自动翻译了头条的 29 段正文和另一家媒体提供的 32 段同事件报道。人名和引语请对照原文。
+
+**Upgrade check** · A separate app ID kept the existing private installation intact. We upgraded from 1.3.0 to 1.3.1 with the release signing key and reopened a saved draft. The public APK retains the package ID and signing certificate used by the earlier GitHub releases.
+
+**覆盖验证**　为保护手机中使用另一签名的内部版，测试使用独立包名和正式签名，从 1.3.0 覆盖升级至 1.3.1，重新打开已保存的测试草稿。公开 APK 沿用 GitHub 正式版包名和签名。
+
+**Language grouping** · We replayed two recorded feeds of real stories on the phone. Three reports from Reuters, China News Service and Sina about the same event collapsed into one entry with all three sources available. The replay used a fresh grouping of the first snapshot and the server’s original grouping of the second.
+
+**多语言合并**　手机回放了两期真实新闻快照。第一期使用更新后的服务器规则重新分组，路透社、中新网和新浪报道同一事件的三篇新闻合为一条，仍可查看三家来源。第二期直接使用当时云端返回的分组。
 
 <a id="pixel-13"></a>
 ## News on Air 1.3.0 · AI report / AI 识图写稿
@@ -95,7 +125,7 @@ This is the review dialog for a test draft. Compare the suggestion with the orig
 
 ## 1. Top 10 · 十大头条
 
-**News on Air 1.2.1** · The header uses **NoA** when space is limited.
+**News on Air 1.3.1** · The header uses **NoA** when space is limited.
 
 空间不足时，页首使用简称 **NoA**。
 
