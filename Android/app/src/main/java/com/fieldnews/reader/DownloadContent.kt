@@ -46,7 +46,7 @@ internal fun JSONObject.downloadReport(
     val creator = !isNull("author") && canonical().startsWith("post-")
     val paragraphs = buildList {
         correction()?.str("note")?.takeIf { it.isNotBlank() }?.let { add("Correction · $it") }
-        if (!creator && lead.isNotBlank() && ready?.alternate == null && ready?.article?.repeatsLead(lead) != true) add(lead)
+        if (!creator && lead.isNotBlank() && ready?.alternate == null && ready?.article?.omitPreview(lead) != true) add(lead)
         if (ready?.alternate != null) add("Full story from $outlet\n" + ready.alternate.title)
         if (ready != null) addAll(ready.article.paragraphs)
         else str("body").split("\n\n").filterTo(this) { it.isNotBlank() && it != lead }

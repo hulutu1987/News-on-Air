@@ -2,6 +2,17 @@ import Foundation
 
 extension ReaderChecks {
     @MainActor static func checkPublisherReading() async throws {
+        var recovery = ArticleReconnect()
+        precondition(!recovery.retry(online: true, result: .unavailable))
+        precondition(!recovery.retry(online: false, result: nil))
+        precondition(!recovery.retry(online: nil, result: .unavailable))
+        precondition(!recovery.retry(online: true, result: nil))
+        precondition(recovery.retry(online: true, result: .unavailable))
+        precondition(!recovery.retry(online: false, result: .unavailable))
+        precondition(!recovery.retry(online: true, result: .unavailable))
+        var blocked = ArticleReconnect()
+        precondition(!blocked.retry(online: false, result: .restricted))
+        precondition(!blocked.retry(online: true, result: .restricted))
         let sourceFile = URL(fileURLWithPath: "Resources/OnAirSources.json")
         let sites = try JSONDecoder().decode([String: [String]].self, from: Data(contentsOf: sourceFile))
         for header in [nil, "", "bingbot: noarchive", "Bingbot: noarchive, nosnippet",
@@ -213,7 +224,14 @@ extension ReaderChecks {
         let intact = ArticleBody(paragraphs: [allowed.source, "Writer", allowed.title, "Market   +3%."] + financial,
                                  byline: "Writer", headline: allowed.title, lead: "Market -2%.", source: allowed.source)!
         precondition(intact.paragraphs == financial && !intact.repeatsLead)
+        var restored = ArticleReconnect()
+        precondition(!restored.retry(online: false, result: .ready(intact)))
+        precondition(!restored.retry(online: true, result: .ready(intact)))
         for suffix in ["...", "…"] {
+            let teaser = try media(["summary": "A different clipped introduction" + suffix])
+            precondition(!ReadingText(teaser).lead.isEmpty)
+            let loaded = ReadingText(teaser, article: intact)
+            precondition(loaded.lead.isEmpty && loaded.paragraphs == financial)
             let preview = "Markets have risen sharply"
             let exact = ArticleBody(paragraphs: [preview + " since Tuesday."], byline: "Editor", headline: "Markets",
                                     lead: preview + suffix)

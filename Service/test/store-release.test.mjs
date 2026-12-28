@@ -118,6 +118,27 @@ function breakingEdition(){
   return {items,previous,stamp,now,lead}
 }
 
+test('verified charts never promote an unchecked English cover, even from the held public chart',()=>{
+  const {items,previous,stamp,now,lead}=breakingEdition()
+  const reading={global:10,english:10}
+  items[5].ranking.language='zh'
+  items[5].title='国际新闻报道'
+  // The new verified charts can legitimately differ from each other.
+  items[8].ranking.home=false
+  items[10].ranking.home=true
+  items.push({...items[3],id:'unchecked',englishRank:undefined,ranking:{language:'en',home:false}})
+  previous.listings.unchecked={englishRank:5}
+  for(const prior of [{},previous]){
+    const result=publicNews(items,stamp,prior,now,lead,reading)
+    assert.deepEqual(chart(result),chart(items))
+    assert.deepEqual(result.filter(r=>r.ranking.home),items.filter(r=>r.ranking.home))
+    assert.ok(!result.at(-1).englishRank)
+  }
+  assert.throws(()=>publicNews(items,stamp,previous,now,lead,{...reading,english:9}),/Incomplete reading/)
+  items[2].englishRank=1
+  assert.throws(()=>publicNews(items,stamp,previous,now,lead,reading),/Incomplete reading/)
+})
+
 test('an eligible collector lead changes only the first held English slot or swaps with its prior slot',()=>{
   const {items,previous,stamp,now,lead}=breakingEdition()
   const input=structuredClone(items),prior=items.slice(1).map(s=>s.id)

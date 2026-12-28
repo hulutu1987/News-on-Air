@@ -504,6 +504,7 @@ private fun ArticleReading(vm: NewsVM, story: JSONObject, marks: StoryHighlights
         PublisherArticle.from(story, directory, hidden = vm.hiddenMedia)
     }
     var attempt by remember(publisher) { mutableIntStateOf(0) }
+    val reconnect = remember(publisher) { ArticleReconnect() }
     var page by remember(publisher, attempt) {
         mutableStateOf<ArticleRead?>(publisher?.let {
             it.supplied?.let { text -> ArticleRead.Ready(text) } ?: ArticleRead.Loading
@@ -512,12 +513,17 @@ private fun ArticleReading(vm: NewsVM, story: JSONObject, marks: StoryHighlights
     LaunchedEffect(publisher, attempt) {
         if (publisher != null && page == ArticleRead.Loading) page = PublisherReader.read(context, publisher)
     }
+    // Observe the outcome too: the network can recover before a pending
+    // connection times out. Never cancel a successful load on a feed refresh.
+    LaunchedEffect(publisher, vm.online, page) {
+        if (publisher != null && reconnect.retry(vm.online, page)) attempt++
+    }
     val ready = page as? ArticleRead.Ready
     val article = ready?.article
     val alternate = ready?.alternate
     val lead = remember(story, ready) {
         story.displayBrief().takeUnless {
-            alternate != null || it == title || format.isNotBlank() || article?.repeatsLead(it) == true
+            alternate != null || it == title || format.isNotBlank() || article?.omitPreview(it) == true
         }.orEmpty()
     }
     val report = remember(story, page, publisher, lead) { story.downloadReport(page, publisher, lead) }
@@ -722,7 +728,8 @@ private fun ArticleReading(vm: NewsVM, story: JSONObject, marks: StoryHighlights
                 ArticleRead.Restricted ->
                     SmallNote("Continue reading on " + publisher.source + ". Access may require a subscription.")
                 ArticleRead.Unavailable -> Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text("The full article couldn’t load. Open the publisher’s page or retry.",
+                    Text(if (vm.online) "The full article couldn’t load. Open the publisher’s page or retry."
+                        else "Only the summary is available offline. Reconnect to load the full article.",
                         Modifier.weight(1f).testTag("article.unavailable"), color = Muted, fontSize = 14.sp)
                     TextButton(onClick = { attempt++ }, modifier = Modifier.testTag("article.retry")) {
                         Text("Try again", color = Signal)

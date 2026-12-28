@@ -13,6 +13,21 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class PublisherArticleTest {
+    @Test fun retryFailedReadingOnceAfterReconnecting() {
+        val state = ArticleReconnect()
+        assertFalse(state.retry(true, ArticleRead.Unavailable))
+        assertFalse(state.retry(false, ArticleRead.Loading))
+        assertFalse(state.retry(true, ArticleRead.Loading))
+        assertTrue(state.retry(true, ArticleRead.Unavailable))
+        assertFalse(state.retry(true, ArticleRead.Unavailable))
+        assertFalse(state.retry(false, ArticleRead.Unavailable))
+        assertFalse(state.retry(true, ArticleRead.Unavailable))
+        for (outcome in listOf(ArticleRead.Restricted, ArticleRead.Ready(ArticleText(listOf("Story"), "Desk")))) {
+            val next = ArticleReconnect()
+            assertFalse(next.retry(false, outcome))
+            assertFalse(next.retry(true, outcome))
+        }
+    }
     private val directory = JSONObject(File("src/main/assets/OnAirSources.json").readText())
     private val link = "https://www.bbc.com/news/articles/sample"
     private fun sample(url: String = link, source: String = "BBC News") =
@@ -453,6 +468,9 @@ class PublisherArticleTest {
         assertFalse(ready.article.repeatsLead("Earnings changed by 3.5%."))
         assertTrue(ready.article.repeatsLead("EARNINGS changed   by +3.5%. Earnings…"))
         assertFalse(ready.article.repeatsLead("Earnings changed by -3..."))
+        assertTrue(ready.article.omitPreview("A different clipped introduction…  "))
+        assertTrue(ready.article.omitPreview("A different clipped introduction..."))
+        assertFalse(ready.article.omitPreview("A different introduction with 3.5%."))
     }
 
     @Test fun localParagraphsNeverModifyStoriesAndRepeatLeadIsSuppressed() {

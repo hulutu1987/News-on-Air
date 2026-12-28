@@ -2,11 +2,25 @@
 
 # News on Air (NoA) · App tour / 使用图解
 
-[English](../../README.md) · [简体中文](../../README.zh-CN.md) · [Android 1.3.1 APK / 安卓安装包](https://github.com/hulutu1987/News-on-Air/releases/download/v1.3.1/News-on-Air-1.3.1.apk) · [Logo and screenshots / 图标与截图下载](https://github.com/hulutu1987/News-on-Air/releases/download/v1.3.1/News-on-Air-Logo-and-Screenshots.zip)
+[English](../../README.md) · [简体中文](../../README.zh-CN.md) · [Android 1.3.2 APK / 安卓安装包](https://github.com/hulutu1987/News-on-Air/releases/download/v1.3.2/News-on-Air-1.3.2.apk) · [Logo and screenshots / 图标与截图下载](https://github.com/hulutu1987/News-on-Air/releases/download/v1.3.2/News-on-Air-Logo-and-Screenshots.zip)
 
 Select a screenshot to open the full capture. **Top 10** shows News on Air 1.3.1 on a Pixel 9a. Earlier Android and iPhone screens may show the original name, onAir.
 
 点击截图可查看原图。**十大头条**来自 Pixel 9a 上的 News on Air 1.3.1。较早的安卓和 iPhone 截图中仍可看到旧名 onAir。
+
+<a id="reading-132"></a>
+## News on Air 1.3.2 · Full articles / 热点全文
+
+The Pixel 9a shows the original Guardian report. On iPhone, the headline comes from Reuters and the translated article comes from The Straits Times. The reader credits each outlet separately. Both devices ran 1.3.2 against the hosted feed. The Pixel used the internal signing key to keep its previous installation and data.
+
+Pixel 9a 展示《卫报》英文原文。iPhone 上这条新闻的标题来自路透社，中文译文对应的报道来自《海峡时报》，阅读页分别标明来源。两台真机都使用 1.3.2 连接线上服务。为保留原有数据，Pixel 沿用了内部测试签名。
+
+<table>
+  <tr>
+    <td align="center" valign="top"><a href="reader-132.png"><img width="206" src="previews/reader-132.jpg" alt="Pixel 9a · Original / 英文原文"></a><br><strong>Pixel 9a · Original / 英文原文</strong></td>
+    <td align="center" valign="top"><a href="iphone-reader-132.png"><img width="324" src="previews/iphone-reader-132.jpg" alt="iPhone · Same event / 同一事件的其他报道"></a><br><strong>iPhone · Same event / 同一事件的其他报道</strong></td>
+  </tr>
+</table>
 
 <a id="pixel-131"></a>
 ## News on Air 1.3.1 · Reading on Pixel 9a / 安卓真机阅读

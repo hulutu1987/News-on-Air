@@ -26,6 +26,19 @@ internal sealed interface ArticleRead {
     data class Ready(val article: ArticleText, val alternate: PublisherArticle? = null) : ArticleRead
 }
 
+// A retry belongs to this open article only. A successful load or an
+// explicit publisher restriction must survive subsequent feed reconnects.
+internal class ArticleReconnect {
+    private var disconnected = false
+    private var retried = false
+    fun retry(online: Boolean, result: ArticleRead?): Boolean {
+        if (!online) disconnected = true
+        if (!online || !disconnected || retried || result != ArticleRead.Unavailable) return false
+        retried = true
+        return true
+    }
+}
+
 private val space = Regex("""[\s\p{Z}]+""")
 private val forbidden = Regex("""[\u0000-\u0008\u000B\u000C\u000E-\u001F\u202A-\u202E]|</?[a-zA-Z][^>]*>""")
 private fun readable(text: String): String = space.replace(text, " ").trim()
@@ -37,6 +50,13 @@ internal fun ArticleText.repeatsLead(lead: String): Boolean {
     if (key.isEmpty()) return false
     val opening = paragraphs.take(3).map { readable(it).lowercase() }
     return key in opening || key.length >= 20 && opening.joinToString(" ").startsWith(key)
+}
+
+// A clipped feed preview is useful while loading, but isn't a paragraph of
+// the full report. Keep distinct, complete introductions and all body text.
+internal fun ArticleText.omitPreview(lead: String): Boolean {
+    val text = lead.trimEnd()
+    return text.endsWith("…") || text.endsWith("...") || repeatsLead(text)
 }
 
 // Measure the paragraphs that will actually be displayed. Repeated bylines,

@@ -3,22 +3,26 @@
 </p>
 <h1 align="center">News on Air（NoA）</h1>
 <p align="center">浏览全球十大热点，按类别筛选 24 小时快讯，阅读个性化推荐。查看报道来源，或用 Google Gemma 根据照片生成可编辑的新闻初稿。</p>
-<p align="center"><strong><a href="https://github.com/hulutu1987/News-on-Air/releases/download/v1.3.1/News-on-Air-1.3.1.apk">下载 News on Air 1.3.1 安卓安装包 · APK</a></strong> &nbsp; Android 10+ · 71.1 MiB · <a href="https://github.com/hulutu1987/News-on-Air/releases/download/v1.3.1/News-on-Air-1.3.1.apk.sha256">SHA-256</a><br>安装后联网即可阅读，无需配置服务器。<br><a href="iOS/README.md">iPhone 和 iPad · 使用 Xcode 编译和签名</a></p>
-<p align="center"><a href="README.md">English</a> · <a href="https://github.com/hulutu1987/News-on-Air/releases/tag/v1.3.1">1.3.1 发布说明</a> · <a href="docs/screenshots/README.md">图文使用指南</a> · <a href="https://github.com/hulutu1987/News-on-Air/archive/refs/heads/main.zip">下载源码</a> · <a href="Service/SELF_HOSTING.md">自部署</a> · <a href="docs/recommendations.md#中文说明">X 算法融入</a></p>
+<p align="center"><strong><a href="https://github.com/hulutu1987/News-on-Air/releases/download/v1.3.2/News-on-Air-1.3.2.apk">下载 News on Air 1.3.2 安卓安装包 · APK</a></strong> &nbsp; Android 10+ · 71.1 MiB · <a href="https://github.com/hulutu1987/News-on-Air/releases/download/v1.3.2/News-on-Air-1.3.2.apk.sha256">SHA-256</a><br>安装后联网即可阅读，无需配置服务器。<br><a href="iOS/README.md">iPhone 和 iPad · 使用 Xcode 编译和签名</a></p>
+<p align="center"><a href="README.md">English</a> · <a href="https://github.com/hulutu1987/News-on-Air/releases/tag/v1.3.2">1.3.2 发布说明</a> · <a href="docs/screenshots/README.md">图文使用指南</a> · <a href="https://github.com/hulutu1987/News-on-Air/archive/refs/heads/main.zip">下载源码</a> · <a href="Service/SELF_HOSTING.md">自部署</a> · <a href="docs/recommendations.md#中文说明">X 算法融入</a></p>
 
-**从 GitHub 1.2.0、1.2.1 或 1.3.0 升级**　打开新版 APK，点「更新」即可保留原有数据。请勿卸载旧版。GitHub 安装包无法覆盖升级内部测试版。若系统提示签名冲突，请先查看[安卓安装指南](Android/README.md#install-news-on-air)。
+**从 GitHub 1.2.0、1.2.1、1.3.0 或 1.3.1 升级**　打开新版 APK，点「更新」即可保留原有数据。请勿卸载旧版。GitHub 安装包无法覆盖升级内部测试版。若系统提示签名冲突，请先查看[安卓安装指南](Android/README.md#install-news-on-air)。
 
-## 1.3.1 · 同一事件，多家来源
+## 1.3.2 · 阅读完整报道
 
-浏览兴趣新闻时，同一事件的中英文报道可以合并显示。打开详情查看不同媒体的来源链接。开启自动翻译后，点 **Show original** 查看原文，再点 **Show translation** 返回译文。若正文来自另一家媒体，文末会分别列出正文和标题来源。
+全球榜和英文榜现在沿用采集器检查过正文的十大热点。原站无法访问时，若有经过核对的同一事件报道，阅读器会显示该报道并标明实际来源。点 **Show original** 可对照原文。
+
+正文加载成功后，详情页会隐藏被截断的简介。若网络中断导致正文未能加载，恢复连接后会自动重试一次。部分媒体仍可能需要订阅。
 
 <table>
   <tr>
-    <td width="33%" align="center" valign="top"><a href="docs/screenshots/top-ten.png"><img width="255" src="docs/screenshots/previews/top-ten.jpg" alt="Pixel 9a · 十大头条与封面来源"></a><br><strong>十大头条与封面来源</strong></td>
-    <td width="33%" align="center" valign="top"><a href="docs/screenshots/reader-zh.png"><img width="255" src="docs/screenshots/previews/reader-zh.jpg" alt="Pixel 9a · 自动翻译与原文切换"></a><br><strong>自动翻译与原文切换</strong></td>
-    <td width="33%" align="center" valign="top"><a href="docs/screenshots/reader-source.png"><img width="255" src="docs/screenshots/previews/reader-source.jpg" alt="Pixel 9a · 文末查看实际来源"></a><br><strong>文末查看实际来源</strong></td>
+    <td align="center" valign="top"><a href="docs/screenshots/top-ten.png"><img width="202" src="docs/screenshots/previews/top-ten.jpg" alt="Pixel 9a · 十大头条"></a><br><strong>Pixel 9a · 十大头条</strong></td>
+    <td align="center" valign="top"><a href="docs/screenshots/reader-132.png"><img width="202" src="docs/screenshots/previews/reader-132.jpg" alt="Pixel 9a · 英文原文"></a><br><strong>Pixel 9a · 英文原文</strong></td>
+    <td align="center" valign="top"><a href="docs/screenshots/iphone-reader-132.png"><img width="318" src="docs/screenshots/previews/iphone-reader-132.jpg" alt="iPhone · 译文与实际来源"></a><br><strong>iPhone · 译文与实际来源</strong></td>
   </tr>
 </table>
+
+[1.3.2 双端真机阅读截图](docs/screenshots/README.md#reading-132) · [1.3.1 榜单与来源](docs/screenshots/README.md#pixel-131)
 
 首次翻译可能需要联网下载语言模型，准备期间可以先读原文。
 

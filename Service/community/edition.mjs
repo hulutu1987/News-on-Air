@@ -15,9 +15,10 @@ async function get(env,key,max) {
   if(raw.length>max)throw Error('Invalid edition')
   return JSON.parse(raw)
 }
+const publicRules=5
 export async function refreshEdition(env,store,candidate) {
   const storeRelease=storeEdition(env)
-  const reproject=storeRelease&&store.edition.editionStatus?.publicRules!==3
+  const reproject=storeRelease&&store.edition.editionStatus?.publicRules!==publicRules
   if(!reproject&&store.updatedAt && await get(env,'edition/updatedAt',100)===store.updatedAt)return false
   // The collector may forward the committed edition privately. Check the
   // exact payload against Firebase, even for an authenticated RPC. Fall back
@@ -34,8 +35,8 @@ export async function refreshEdition(env,store,candidate) {
   s.coverCount=stories.filter(story=>story.imageURL).length
   if(storeRelease){
     const previous={homeSince:store.edition.editionStatus?.homeSince,listings:store.listings}
-    const release=publicNews(stories,s.homeSince,previous,Date.parse(updatedAt))
-    store.importNews(release,updatedAt,{...s,publicRules:3},wire)
+    const release=publicNews(stories,s.homeSince,previous,Date.parse(updatedAt),s.breakingLead,s.reading)
+    store.importNews(release,updatedAt,{...s,publicRules},wire)
   }else store.importNews(stories,updatedAt,s,wire)
   return true
 }

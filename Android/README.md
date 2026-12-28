@@ -4,10 +4,12 @@ The native Kotlin and Jetpack Compose app supports Android 10 (API 29) and later
 
 ## Install News on Air
 
-[Download News on Air 1.3.1 for Android 10 or later](https://github.com/hulutu1987/News-on-Air/releases/download/v1.3.1/News-on-Air-1.3.1.apk) · [SHA-256](https://github.com/hulutu1987/News-on-Air/releases/download/v1.3.1/News-on-Air-1.3.1.apk.sha256)
+[See version 1.3.2 on Pixel 9a and iPhone](../docs/screenshots/README.md#reading-132)
+
+[Download News on Air 1.3.2 for Android 10 or later](https://github.com/hulutu1987/News-on-Air/releases/download/v1.3.2/News-on-Air-1.3.2.apk) · [SHA-256](https://github.com/hulutu1987/News-on-Air/releases/download/v1.3.2/News-on-Air-1.3.2.apk.sha256)
 
 - **First install.** Open the APK and tap **Install**. The signed app connects to the hosted News on Air service automatically. No server configuration is needed.
-- **Upgrade from GitHub 1.2.0, 1.2.1 or 1.3.0.** Open the APK on the same device and tap **Update**. The package name and signing certificate match those releases. Keep the existing app installed and leave its storage intact to preserve local data, including notes and highlights.
+- **Upgrade from GitHub 1.2.0, 1.2.1, 1.3.0 or 1.3.1.** Open the APK on the same device and tap **Update**. The package name and signing certificate match those releases. Keep the existing app installed and leave its storage intact to preserve local data, including notes and highlights.
 - **Using a test build?** The GitHub APK cannot upgrade older private test builds. News on Air Check has a separate app ID and keeps its own data. Android blocks an update if the same app ID uses a different signing certificate. If installation fails, check which edition you have. Uninstalling or clearing storage can erase local drafts and notes.
 
 ## Reader checks on Pixel 9a

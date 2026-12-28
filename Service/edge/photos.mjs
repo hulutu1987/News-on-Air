@@ -115,6 +115,10 @@ function photoKey(url) {
 // Bytes and the ledger are committed atomically, never user or author photos.
 export function photoBatch(previous={}, now=Date.now()) {
   const entries={}, changes={}, ids=new Set(), owners=new Map(), grids=[]
+  // Metadata and image bytes share the publisher's external request budget.
+  // Keep capacity for authorization, cold recovery, atomic publication,
+  // readback and lease cleanup, even if every image download fails.
+  let requestsLeft=32
   const today=Math.floor(now/day)
   const pages={}
   const state={today, retryPolicy:2, headerPolicy:2, attempts:previous.today===today ? previous.attempts||0 : 0,
@@ -212,14 +216,15 @@ export function photoBatch(previous={}, now=Date.now()) {
     }
 
     const mine=(choice,row)=>choice && entries[choice.key]?.story===row.id && entries[choice.key].id
-    async function discover(list) {
+    async function discover(list,reserve) {
       const queue=list.filter(p=>!p.looked && (p.home || p.recheck) && p.row.source!=='NASA' &&
         !entries[hash('miss:'+p.row.id)] && !p.row.imageRestricted)
       async function next(){
-        while(queue.length && metrics.pages<23) {
+        while(queue.length && metrics.pages<23 && requestsLeft>reserve) {
           const p=queue.shift(),{row,choices}=p
           p.looked=true
           let candidates=[]
+          requestsLeft--
           metrics.pages++
           try {candidates=await metadata(row,request)}catch{}
           if(row.imageRestricted){
@@ -245,7 +250,7 @@ export function photoBatch(previous={}, now=Date.now()) {
       await Promise.all(Array.from({length:5},next))
     }
     await discover(plans.filter(p=>!mine(p.choices[0],p.row) &&
-      (!p.choices.length || p.small || entries[p.choices[0].key])))
+      (!p.choices.length || p.small || entries[p.choices[0].key])),18)
 
     // Spend the moderation budget only once we have actual pixels. Keep a
     // bounded queue per edition even if many sources temporarily fail.
@@ -282,9 +287,10 @@ export function photoBatch(previous={}, now=Date.now()) {
       }
       const pending=[...jobs.entries()]
       const limit=home?homeLimit:backgroundLimit
-      while(pending.length && state.attempts<limit && downloads<(home?26:3)){
+      while(pending.length && requestsLeft>0 && state.attempts<limit && downloads<(home?26:3)){
         if(Date.now()-started>(home?36000:9500))break
-        const group=pending.splice(0,Math.min(3,limit-state.attempts,(home?26:3)-downloads))
+        const group=pending.splice(0,Math.min(3,requestsLeft,limit-state.attempts,(home?26:3)-downloads))
+        requestsLeft-=group.length
         downloads+=group.length
         const screened=await Promise.allSettled(group.map(([,job])=>approve(job)))
         for (const [i,[key,{row}]] of group.entries()) {
@@ -319,11 +325,12 @@ export function photoBatch(previous={}, now=Date.now()) {
     await runRound(top,true)
     const missing=top.filter(p=>!p.row.imageURL && !p.row.imageRestricted)
     if(missing.length && Date.now()-started<30000) {
-      await discover(missing)
+      await discover(missing,3)
       for(let i=0;i<3 && missing.some(p=>!p.row.imageURL &&
           p.choices.some(c=>!entries[c.key]));i++)await runRound(missing,true)
     }
     await runRound(plans.filter(p=>!p.home),false)
+    metrics.downloads=downloads
     metrics.attempted=state.attempts-before
   }
   return {state,changes,ids,attach,approved,pin,conflicts}

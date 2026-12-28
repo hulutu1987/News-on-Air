@@ -21,6 +21,37 @@ const story=(n,photo)=> {
 }
 const screen=async(_,row)=>({jpeg:Buffer.from(row.imageURL)})
 
+test('rotation bounds publisher requests together and keeps reviewed covers after exhaustion',async()=>{
+  const old=photoBatch({},stamp)
+  const retained=story(99,url(99))
+  await old.attach([retained],{},screen,async()=>page(''),new Set([retained.id]))
+  assert.ok(retained.imageURL)
+  const batch=photoBatch(old.state,stamp+60000)
+  const stories=Array.from({length:55},(_,i)=>story(i+1,i<25?undefined:url(i+1)))
+  const cached=story(99,url(99))
+  const rows=[...stories,cached]
+  let pages=0,downloads=0
+  const requested=new Set()
+  await batch.attach(rows,{},async(env,row)=>{
+    downloads++
+    requested.add(row.id)
+    return screen(env,row)
+  },async target=>{
+    pages++
+    return page(mark(target.split('abc1234').at(-1)))
+  },new Set(rows.map(row=>row.id)))
+  assert.ok(pages>0 && downloads>=10)
+  assert.equal(pages+downloads,32)
+  assert.equal(batch.state.last.pages+batch.state.last.downloads,32)
+  assert.ok(!requested.has(cached.id))
+  assert.equal(cached.imageURL,retained.imageURL)
+  // A skipped job was never tried. It must remain eligible on the next tick.
+  const later=story(55,url(55))
+  assert.ok(!requested.has(later.id))
+  await photoBatch(batch.state,stamp+120000).attach([later],{},screen,async()=>page(''),new Set([later.id]))
+  assert.match(later.imageURL,/^\/media\/safe-/)
+})
+
 test('first OG duplicate, feed duplicate and perceptual duplicate all try another image of that story',async()=>{
   const rows=[story(1,url(1)),story(2,url(1)),story(3),story(4)]
   const batch=photoBatch({},stamp)

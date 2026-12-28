@@ -3,22 +3,26 @@
 </p>
 <h1 align="center">News on Air (NoA)</h1>
 <p align="center">Follow the global Top 10, filter 24h Live by topic and read stories picked for your interests. Check the sources or turn a photo into an editable news draft with Google Gemma.</p>
-<p align="center"><strong><a href="https://github.com/hulutu1987/News-on-Air/releases/download/v1.3.1/News-on-Air-1.3.1.apk">Download News on Air 1.3.1 for Android · APK</a></strong> &nbsp; Android 10+ · 71.1 MiB · <a href="https://github.com/hulutu1987/News-on-Air/releases/download/v1.3.1/News-on-Air-1.3.1.apk.sha256">SHA-256</a><br>Open the APK to install. The hosted news feed connects automatically.<br><a href="iOS/README.md">iPhone and iPad · Build and sign with Xcode</a></p>
-<p align="center"><a href="README.zh-CN.md">简体中文</a> · <a href="https://github.com/hulutu1987/News-on-Air/releases/tag/v1.3.1">Release 1.3.1</a> · <a href="docs/screenshots/README.md">Screenshot guide</a> · <a href="https://github.com/hulutu1987/News-on-Air/archive/refs/heads/main.zip">Download source</a> · <a href="Service/SELF_HOSTING.md">Self-hosting</a> · <a href="docs/recommendations.md">X algorithm</a></p>
+<p align="center"><strong><a href="https://github.com/hulutu1987/News-on-Air/releases/download/v1.3.2/News-on-Air-1.3.2.apk">Download News on Air 1.3.2 for Android · APK</a></strong> &nbsp; Android 10+ · 71.1 MiB · <a href="https://github.com/hulutu1987/News-on-Air/releases/download/v1.3.2/News-on-Air-1.3.2.apk.sha256">SHA-256</a><br>Open the APK to install. The hosted news feed connects automatically.<br><a href="iOS/README.md">iPhone and iPad · Build and sign with Xcode</a></p>
+<p align="center"><a href="README.zh-CN.md">简体中文</a> · <a href="https://github.com/hulutu1987/News-on-Air/releases/tag/v1.3.2">Release 1.3.2</a> · <a href="docs/screenshots/README.md">Screenshot guide</a> · <a href="https://github.com/hulutu1987/News-on-Air/archive/refs/heads/main.zip">Download source</a> · <a href="Service/SELF_HOSTING.md">Self-hosting</a> · <a href="docs/recommendations.md">X algorithm</a></p>
 
-**Upgrading from GitHub 1.2.0, 1.2.1 or 1.3.0?** Open the APK and tap **Update** to keep your data. Leave the existing app installed. The GitHub APK cannot upgrade private test builds. [Check your edition before installing](Android/README.md#install-news-on-air).
+**Upgrading from GitHub 1.2.0, 1.2.1, 1.3.0 or 1.3.1?** Open the APK and tap **Update** to keep your data. Leave the existing app installed. The GitHub APK cannot upgrade private test builds. [Check your edition before installing](Android/README.md#install-news-on-air).
 
-## 1.3.1 · One story, multiple sources
+## 1.3.2 · Read the full story
 
-Interests can now group reports about the same event across languages. Open the story to explore the source links. With automatic translation enabled, tap **Show original** to compare the text, then **Show translation** to switch back. When another outlet supplies the article, the reader identifies both outlets.
+The global and English Top 10 now use the articles the collector checked for readable text. When a publisher is unavailable, the reader can show a verified report on the same event and credit the outlet that supplied it. Tap **Show original** to compare a translation with its source.
+
+Once the article loads, the reader removes any clipped preview above it. If the connection drops while you are reading, the app retries a failed article load once when you reconnect. Some publishers may still require a subscription.
 
 <table>
   <tr>
-    <td width="33%" align="center" valign="top"><a href="docs/screenshots/top-ten.png"><img width="255" src="docs/screenshots/previews/top-ten.jpg" alt="Pixel 9a · Top 10 with photo credits"></a><br><strong>Top 10 with photo credits</strong></td>
-    <td width="33%" align="center" valign="top"><a href="docs/screenshots/reader-zh.png"><img width="255" src="docs/screenshots/previews/reader-zh.jpg" alt="Pixel 9a · Translation and original"></a><br><strong>Translation and original</strong></td>
-    <td width="33%" align="center" valign="top"><a href="docs/screenshots/reader-source.png"><img width="255" src="docs/screenshots/previews/reader-source.jpg" alt="Pixel 9a · Article source and link"></a><br><strong>Article source and link</strong></td>
+    <td align="center" valign="top"><a href="docs/screenshots/top-ten.png"><img width="202" src="docs/screenshots/previews/top-ten.jpg" alt="Pixel 9a · Top 10"></a><br><strong>Pixel 9a · Top 10</strong></td>
+    <td align="center" valign="top"><a href="docs/screenshots/reader-132.png"><img width="202" src="docs/screenshots/previews/reader-132.jpg" alt="Pixel 9a · Original"></a><br><strong>Pixel 9a · Original</strong></td>
+    <td align="center" valign="top"><a href="docs/screenshots/iphone-reader-132.png"><img width="318" src="docs/screenshots/previews/iphone-reader-132.jpg" alt="iPhone · Translation and source"></a><br><strong>iPhone · Translation and source</strong></td>
   </tr>
 </table>
+
+[1.3.2 on Pixel 9a and iPhone](docs/screenshots/README.md#reading-132) · [1.3.1 Top 10 and sources](docs/screenshots/README.md#pixel-131)
 
 The first translation may download a language model. Stay online while it loads. You can read the original immediately.
 

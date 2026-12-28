@@ -95,8 +95,22 @@ function eligibleLead(current,pictured,stamp,now,lead) {
 // are too few eligible covers. Keep the two rankings independent.
 // Keep the global chart intact. Retain the English selections across wire
 // refreshes within the same editorial home window while still available.
-export function publicNews(items,stamp,previous={},now=Date.now(),breakingLead){
+export function publicNews(items,stamp,previous={},now=Date.now(),breakingLead,reading){
   const current=items.map(item=>({...item}))
+  // The collector checks both charts *after* serializing their reading
+  // routes. An English title, cover or rank held in an earlier response
+  // says nothing about access to the article in this edition. Preserve the
+  // collector's own hold, replacements and breaking lead as a single unit.
+  // Older editions without a reading pass still use the projection below.
+  if(reading!=null){
+    const ranks=current.map(r=>r.englishRank).filter(n=>n!=null)
+    if(reading.global!==10 || reading.english!==10 ||
+        current.filter(r=>r.ranking?.home===true).length!==10 ||
+        ranks.length!==10 || new Set(ranks).size!==10 ||
+        !ranks.every(n=>Number.isInteger(n)&&n>=1&&n<=10))
+      throw Error('Incomplete reading charts')
+    return current
+  }
   const eligible=current.filter(s=>s.ranking?.language==='en'&&s.review?.safety==='passed'&&
     (s.correction??s.oversight?.correction)?.verdict!=='no'&&
     s.review.sourceStatus==='matched'&&/[A-Za-z]{3}/.test(s.title)&&

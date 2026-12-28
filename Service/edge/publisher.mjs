@@ -192,7 +192,8 @@ export async function run({env,role,trigger,request,check,storage,db=database(en
     const newPhotos=Object.fromEntries(Object.entries(photos.changes).filter(([,value])=>typeof value==='string'))
     return {...result,publication:change.edition,newPhotos}
   } catch (error) {
-    const detail=/^(?:Database|Authorization) \d{3}$/.test(error?.message)?error.message:
+    const detail=/too many subrequests/i.test(error?.message)?'subrequest limit':
+      /^(?:Database|Authorization) \d{3}$/.test(error?.message)?error.message:
       error instanceof TypeError?'runtime type':error instanceof SyntaxError?'invalid data':'unavailable'
     console.warn('newsman',role,stage,detail)
     try {await report('failed',{stage})} catch {}

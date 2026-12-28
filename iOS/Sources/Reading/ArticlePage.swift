@@ -42,6 +42,7 @@ private struct ArticleDetail: View {
     @State private var repost = false
     @State private var keep: Story?
     @State private var opened: (page: PublisherPage, result: ArticleRead)?
+    @State private var reconnect = ArticleReconnect()
     @State private var retry = 0
     private struct ReadingRequest: Hashable {
         let page: PublisherPage?
@@ -291,12 +292,27 @@ private struct ArticleDetail: View {
                 article(item, words: words, translation: translation, language: language, page: page, result: result)
             }.id(item.id)
         }
+        .onChange(of: page, initial: true) {
+            reconnect = ArticleReconnect()
+            _ = reconnect.retry(online: store.online, result: nil)
+        }
+        .onChange(of: store.online) {
+            if reconnect.retry(online: store.online, result: result) {
+                opened = nil
+                retry += 1
+            }
+        }
         .task(id: ReadingRequest(page: page, attempt: retry)) {
             guard let page else { opened = nil; return }
             guard opened?.page != page else { return }
             opened = nil
             let reading = await PublisherReader().load(page)
             guard !Task.isCancelled else { return }
+            // The connection may have returned before the first request timed out.
+            if reconnect.retry(online: store.online, result: reading) {
+                retry += 1
+                return
+            }
             opened = (page, reading)
             #if DEBUG && NEWSMAN_DEVICE && os(iOS) && !targetEnvironment(simulator) && !targetEnvironment(macCatalyst)
                 inspect(page, reading)
@@ -362,7 +378,9 @@ private struct ArticleDetail: View {
                 .font(.subheadline).foregroundStyle(Color.mutedInk).accessibilityIdentifier("article.restricted")
         case .unavailable:
             HStack {
-                Text("The full article couldn’t load. Open the publisher’s page or retry.")
+                Text(store.online == false
+                     ? "Only the summary is available offline. Reconnect to load the full article."
+                     : "The full article couldn’t load. Open the publisher’s page or retry.")
                 Spacer()
                 Button("Retry") { opened = nil; retry += 1 }.fontWeight(.semibold)
             }.font(.subheadline).foregroundStyle(Color.mutedInk).accessibilityIdentifier("article.unavailable")

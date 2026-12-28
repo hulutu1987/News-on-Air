@@ -149,6 +149,20 @@ enum ArticleRead {
     case unavailable
 }
 
+/// One automatic retry per opened page, only for a failed read after a
+/// disconnect. Do not reload a displayed report or retry a restricted page.
+struct ArticleReconnect {
+    private var disconnected = false
+    private var retried = false
+
+    mutating func retry(online: Bool?, result: ArticleRead?) -> Bool {
+        if online == false { disconnected = true }
+        guard online == true, disconnected, !retried, case .unavailable = result else { return false }
+        retried = true
+        return true
+    }
+}
+
 /// No URL from an arbitrary source, author, share, or unsolicited redirect can
 /// become an automatic network request. The allowlist ships with the app.
 struct PublisherPage: Hashable, Sendable {
@@ -436,7 +450,11 @@ struct ReadingText: Hashable {
         publisherLanguage = ReadingLanguage.publisherHint(story)
         headline = story.title
         alternate = article?.alternate
-        lead = story.format == nil && alternate == nil && article?.repeatsLead != true ? story.brief : ""
+        // Keep the feed preview if the report is still loading or unavailable.
+        // Once loaded, never prepend a clipped preview to the actual opening.
+        let brief = story.brief.trimmingCharacters(in: .whitespacesAndNewlines)
+        let clipped = article != nil && (brief.hasSuffix("…") || brief.hasSuffix("..."))
+        lead = story.format == nil && alternate == nil && article?.repeatsLead != true && !clipped ? story.brief : ""
         body = story.format == nil ? "" : story.body
         paragraphs = article?.paragraphs ?? []
         coverage =
